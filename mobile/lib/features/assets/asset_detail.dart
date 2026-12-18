@@ -11,9 +11,12 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app_state.dart';
 import '../../core/api.dart';
+import '../../core/cache.dart';
 import '../../core/db.dart';
 import '../common.dart';
 import '../manage/asset_records.dart';
+import '../manage/care_screens.dart';
+import '../manage/documents_screen.dart';
 import '../manage/resource_screen.dart';
 import 'asset_fields.dart';
 
@@ -55,10 +58,12 @@ class AssetDetail extends ConsumerWidget {
     }
 
     Future<void> edit() async {
-      final values = await askFields(context, t.editAsset, assetForm(context, asset));
+      final kinds = await categories(ref, workspace);
+      if (!context.mounted) return;
+      final values = await askFields(context, t.editAsset, assetForm(context, asset, kinds));
       if (values == null) return;
       final changes = <String, dynamic>{
-        for (final f in ['name', 'brand', 'model', 'serialNumber', 'barcode', 'condition', 'status', 'description'])
+        for (final f in editable)
           if (values[f] != asset[f]) f: values[f],
       };
       if (changes.isEmpty) return;
@@ -145,6 +150,13 @@ class AssetDetail extends ConsumerWidget {
             for (final (label, screen) in [
               (t.purchases, () => purchasesScreen(context, '/workspaces/$workspace/assets/$id')),
               (t.warranties, () => warrantiesScreen(context, '/workspaces/$workspace/assets/$id')),
+              (t.documents, () => documentsScreen(context, '/workspaces/$workspace', id)),
+              (t.schedules, () => plansScreen(context, '/workspaces/$workspace/assets/$id')),
+              (t.pastWork, () => workScreen(context, '/workspaces/$workspace/assets/$id')),
+              (t.repairs, () => repairsScreen(context, '/workspaces/$workspace/assets/$id')),
+              (t.components, () => componentsScreen(context, '/workspaces/$workspace/assets/$id')),
+              (t.otherCosts, () => costsScreen(context, '/workspaces/$workspace/assets/$id')),
+              (t.movements, () => movementsScreen(context, '/workspaces/$workspace', '/workspaces/$workspace/assets/$id')),
               (t.assignment, () => assignmentsScreen(context, '/workspaces/$workspace', '/workspaces/$workspace/assets/$id')),
               (t.transfer, () => transfersScreen(context, '/workspaces/$workspace/assets/$id')),
             ])
@@ -244,8 +256,9 @@ class _History extends ConsumerStatefulWidget {
 }
 
 class _HistoryState extends ConsumerState<_History> {
-  late final Future<dynamic> _timeline =
-      ref.read(apiProvider).json('GET', '/workspaces/${widget.workspace}/assets/${widget.id}/timeline?page=0');
+  late final Future<dynamic> _timeline = readThrough(ref.read(apiProvider), ref.read(dbProvider),
+          '/workspaces/${widget.workspace}/assets/${widget.id}/timeline?page=0')
+      .then((read) => read.data);
 
   @override
   Widget build(BuildContext context) => FutureBuilder(

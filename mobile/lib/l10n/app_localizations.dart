@@ -921,6 +921,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transfer waiting'**
   String get transferWaiting;
+
+  /// No description provided for @schedules.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedules'**
+  String get schedules;
+
+  /// No description provided for @pastWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work done'**
+  String get pastWork;
+
+  /// No description provided for @repairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs'**
+  String get repairs;
+
+  /// No description provided for @components.
+  ///
+  /// In en, this message translates to:
+  /// **'Components'**
+  String get components;
+
+  /// No description provided for @documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get documents;
+
+  /// No description provided for @otherCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs'**
+  String get otherCosts;
+
+  /// No description provided for @movements.
+  ///
+  /// In en, this message translates to:
+  /// **'Movements'**
+  String get movements;
+
+  /// No description provided for @recalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalls'**
+  String get recalls;
+
+  /// No description provided for @insights.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insights;
+
+  /// No description provided for @locations.
+  ///
+  /// In en, this message translates to:
+  /// **'Locations'**
+  String get locations;
+
+  /// No description provided for @serviceJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Service jobs'**
+  String get serviceJobs;
+
+  /// No description provided for @nextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due'**
+  String get nextDue;
+
+  /// No description provided for @everyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat every (days)'**
+  String get everyDays;
+
+  /// No description provided for @usageUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage unit, such as km'**
+  String get usageUnit;
+
+  /// No description provided for @usageEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat every (usage)'**
+  String get usageEvery;
+
+  /// No description provided for @usageNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage reading now'**
+  String get usageNow;
+
+  /// No description provided for @markDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get markDone;
+
+  /// No description provided for @markMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark missed'**
+  String get markMissed;
+
+  /// No description provided for @changeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status'**
+  String get changeStatus;
+
+  /// No description provided for @approve.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approve;
+
+  /// No description provided for @sendBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Send back'**
+  String get sendBack;
+
+  /// No description provided for @inviteProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a service provider'**
+  String get inviteProvider;
+
+  /// No description provided for @providerEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider\'s email'**
+  String get providerEmail;
+
+  /// No description provided for @invitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get invitations;
+
+  /// No description provided for @revoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get revoke;
+
+  /// No description provided for @removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get removed;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @manufacturer.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer'**
+  String get manufacturer;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @conditionWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition in your words'**
+  String get conditionWords;
+
+  /// No description provided for @sku.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU'**
+  String get sku;
+
+  /// No description provided for @recordFinding.
+  ///
+  /// In en, this message translates to:
+  /// **'Record what you found'**
+  String get recordFinding;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address;
+
+  /// No description provided for @moveAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get moveAsset;
+
+  /// No description provided for @moveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get moveTo;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reason;
+
+  /// No description provided for @labourCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Labour cost'**
+  String get labourCost;
+
+  /// No description provided for @partsCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts cost'**
+  String get partsCost;
+
+  /// No description provided for @sendDiagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Send diagnosis'**
+  String get sendDiagnosis;
+
+  /// No description provided for @diagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnosis'**
+  String get diagnosis;
+
+  /// No description provided for @technician.
+  ///
+  /// In en, this message translates to:
+  /// **'Technician'**
+  String get technician;
+
+  /// No description provided for @completeJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the job'**
+  String get completeJob;
+
+  /// No description provided for @openFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be shown.'**
+  String get openFailed;
+
+  /// No description provided for @savedCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Showing the copy saved on this phone.'**
+  String get savedCopy;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 import 'dart:ui' show PlatformDispatcher;
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -120,6 +121,22 @@ class Api implements Remote {
       reply = await _raw(method, path, body, key: key, filePath: filePath);
     }
     return reply;
+  }
+
+  /// A file, such as a document to show.
+  Future<Uint8List> bytes(String path) async {
+    Future<Response<List<int>>> get() => _dio.get<List<int>>(path,
+        options: Options(
+            responseType: ResponseType.bytes,
+            headers: {if (_access != null) 'Authorization': 'Bearer $_access'}));
+    try {
+      var response = await get();
+      if (response.statusCode == 401 && await _refresh()) response = await get();
+      if (response.statusCode != 200) throw ApiError(response.statusCode ?? 0, 'Request failed');
+      return Uint8List.fromList(response.data!);
+    } on DioException {
+      throw Offline();
+    }
   }
 
   Future<Reply> _raw(String method, String path, String? body, {String? key, String? filePath}) async {

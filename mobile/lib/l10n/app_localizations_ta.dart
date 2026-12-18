@@ -428,4 +428,140 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get transferWaiting => 'காத்திருக்கும் உரிமை மாற்றம்';
+
+  @override
+  String get schedules => 'அட்டவணைகள்';
+
+  @override
+  String get pastWork => 'செய்த பணி';
+
+  @override
+  String get repairs => 'பழுதுபார்ப்புகள்';
+
+  @override
+  String get components => 'பாகங்கள்';
+
+  @override
+  String get documents => 'ஆவணங்கள்';
+
+  @override
+  String get otherCosts => 'செலவுகள்';
+
+  @override
+  String get movements => 'நகர்வுகள்';
+
+  @override
+  String get recalls => 'திரும்பப் பெறுதல்கள்';
+
+  @override
+  String get insights => 'நுண்ணறிவுகள்';
+
+  @override
+  String get locations => 'இடங்கள்';
+
+  @override
+  String get serviceJobs => 'சேவைப் பணிகள்';
+
+  @override
+  String get nextDue => 'அடுத்த காலக்கெடு';
+
+  @override
+  String get everyDays => 'மீண்டும் செய்ய (நாட்கள்)';
+
+  @override
+  String get usageUnit => 'பயன்பாட்டு அலகு, எ.கா. கி.மீ.';
+
+  @override
+  String get usageEvery => 'மீண்டும் செய்ய (பயன்பாடு)';
+
+  @override
+  String get usageNow => 'இப்போதைய பயன்பாட்டு அளவு';
+
+  @override
+  String get markDone => 'முடிந்ததாகக் குறி';
+
+  @override
+  String get markMissed => 'தவறியதாகக் குறி';
+
+  @override
+  String get changeStatus => 'நிலையை மாற்று';
+
+  @override
+  String get approve => 'அங்கீகரி';
+
+  @override
+  String get sendBack => 'திருப்பி அனுப்பு';
+
+  @override
+  String get inviteProvider => 'சேவை வழங்குநரை அழை';
+
+  @override
+  String get providerEmail => 'வழங்குநரின் மின்னஞ்சல்';
+
+  @override
+  String get invitations => 'அழைப்புகள்';
+
+  @override
+  String get revoke => 'ரத்து செய்';
+
+  @override
+  String get removed => 'அகற்றப்பட்டது';
+
+  @override
+  String get remove => 'அகற்று';
+
+  @override
+  String get manufacturer => 'உற்பத்தியாளர்';
+
+  @override
+  String get category => 'பிரிவு';
+
+  @override
+  String get conditionWords => 'உங்கள் சொற்களில் நிலைமை';
+
+  @override
+  String get sku => 'SKU';
+
+  @override
+  String get recordFinding => 'நீங்கள் கண்டதைப் பதிவுசெய்';
+
+  @override
+  String get address => 'முகவரி';
+
+  @override
+  String get moveAsset => 'நகர்த்து';
+
+  @override
+  String get moveTo => 'நகர்த்த வேண்டிய இடம்';
+
+  @override
+  String get reason => 'காரணம்';
+
+  @override
+  String get labourCost => 'உழைப்புச் செலவு';
+
+  @override
+  String get partsCost => 'பாகச் செலவு';
+
+  @override
+  String get sendDiagnosis => 'பழுது கண்டறிதலை அனுப்பு';
+
+  @override
+  String get diagnosis => 'பழுது கண்டறிதல்';
+
+  @override
+  String get technician => 'தொழில்நுட்பவியலாளர்';
+
+  @override
+  String get completeJob => 'பணியை முடி';
+
+  @override
+  String get openFailed => 'இந்தக் கோப்பைக் காட்ட முடியாது.';
+
+  @override
+  String get savedCopy =>
+      'இணைப்பு இல்லை. இந்தத் தொலைபேசியில் சேமித்த நகல் காட்டப்படுகிறது.';
+
+  @override
+  String get all => 'அனைத்தும்';
 }

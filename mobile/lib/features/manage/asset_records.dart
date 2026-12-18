@@ -41,6 +41,13 @@ Widget warrantiesScreen(BuildContext context, String asset) {
   );
 }
 
+Widget allWarrantiesScreen(BuildContext context, String workspace) => ResourceScreen(
+      title: context.t.warranties,
+      path: '$workspace/warranties',
+      heading: (c, r) => r['name'] as String,
+      detail: (c, r) => line([r['assetName'], c.value(r['type']), r['endsOn'], c.value(r['state'])]),
+    );
+
 Widget purchasesScreen(BuildContext context, String asset) {
   final t = context.t;
   return ResourceScreen(

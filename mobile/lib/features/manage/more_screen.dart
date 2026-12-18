@@ -5,6 +5,9 @@ import '../../app_state.dart';
 import '../../core/api.dart';
 import '../common.dart';
 import '../more/sync_screen.dart';
+import 'asset_records.dart';
+import 'care_screens.dart';
+import 'documents_screen.dart';
 import 'resource_screen.dart';
 import 'workspace_screens.dart';
 
@@ -112,6 +115,14 @@ class MoreScreen extends ConsumerWidget {
 
     final entries = <(IconData, String, VoidCallback)>[
       (Icons.sync, t.sync, () => open(context, const SyncScreen())),
+      (Icons.shield, t.warranties, () => open(context, allWarrantiesScreen(context, base))),
+      (Icons.event, t.maintenanceDue, () => open(context, dueScreen(context, base))),
+      (Icons.handyman, t.repairs, () => open(context, openRepairsScreen(context, base))),
+      (Icons.description, t.documents, () => open(context, documentsScreen(context, base))),
+      (Icons.engineering, t.serviceJobs, () => open(context, serviceJobsScreen(context))),
+      (Icons.campaign, t.recalls, () => open(context, recallsScreen(context, base))),
+      (Icons.lightbulb, t.insights, () => open(context, insightsScreen(context, base))),
+      (Icons.place, t.locations, () => open(context, locationsScreen(context, base))),
       (Icons.move_to_inbox, t.incomingTransfers,
           () => open(context, incomingScreen(context, '/transfers', t.incomingTransfers, workspace.id))),
       (Icons.receipt_long, t.purchasesToRegister,

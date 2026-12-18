@@ -21,11 +21,11 @@ integrations (24), and SMS (22.2) are cancelled. Hosting, iOS, Google Play and t
 
 ## Phone features (10, 11, 17, 31)
 
-- [ ] Maintenance schedules, repair list and statuses, service invitations and service jobs
-- [ ] Components, document list and preview, costs, recalls, insights, locations and movements
+- [x] Maintenance schedules, repair list and statuses, service invitations and service jobs
+- [x] Components, document list and preview, costs, recalls, insights, locations and movements
 - [x] Workspace switching from the home header
-- [ ] Warranties, schedules and history kept for offline use
-- [ ] Asset list filters and the fuller add form
+- [x] Warranties and due schedules kept for offline use; an asset's history and records are kept once opened
+- [x] Asset list filters (status and condition) and the fuller add form
 
 ## Records and workflows
 

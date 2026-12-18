@@ -425,4 +425,140 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get transferWaiting => 'බලාපොරොත්තුවෙන් පවතින පැවරීම';
+
+  @override
+  String get schedules => 'කාලසටහන්';
+
+  @override
+  String get pastWork => 'කළ වැඩ';
+
+  @override
+  String get repairs => 'අලුත්වැඩියා';
+
+  @override
+  String get components => 'කොටස්';
+
+  @override
+  String get documents => 'ලේඛන';
+
+  @override
+  String get otherCosts => 'වියදම්';
+
+  @override
+  String get movements => 'ගෙනයාම්';
+
+  @override
+  String get recalls => 'ආපසු කැඳවීම්';
+
+  @override
+  String get insights => 'නිරීක්ෂණ';
+
+  @override
+  String get locations => 'ස්ථාන';
+
+  @override
+  String get serviceJobs => 'සේවා කාර්ය';
+
+  @override
+  String get nextDue => 'මීළඟ නියමිත දිනය';
+
+  @override
+  String get everyDays => 'නැවත කළ යුතු කාලය (දින)';
+
+  @override
+  String get usageUnit => 'භාවිත ඒකකය, උදා: කි.මී.';
+
+  @override
+  String get usageEvery => 'නැවත කළ යුතු භාවිත ප්‍රමාණය';
+
+  @override
+  String get usageNow => 'දැන් භාවිත කියවීම';
+
+  @override
+  String get markDone => 'අවසන් ලෙස සලකුණු කරන්න';
+
+  @override
+  String get markMissed => 'මඟ හැරුණා ලෙස සලකුණු කරන්න';
+
+  @override
+  String get changeStatus => 'තත්ත්වය වෙනස් කරන්න';
+
+  @override
+  String get approve => 'අනුමත කරන්න';
+
+  @override
+  String get sendBack => 'ආපසු යවන්න';
+
+  @override
+  String get inviteProvider => 'සේවා සපයන්නෙකුට ආරාධනා කරන්න';
+
+  @override
+  String get providerEmail => 'සේවා සපයන්නාගේ විද්‍යුත් තැපෑල';
+
+  @override
+  String get invitations => 'ආරාධනා';
+
+  @override
+  String get revoke => 'අවලංගු කරන්න';
+
+  @override
+  String get removed => 'ඉවත් කළ';
+
+  @override
+  String get remove => 'ඉවත් කරන්න';
+
+  @override
+  String get manufacturer => 'නිෂ්පාදකයා';
+
+  @override
+  String get category => 'ප්‍රවර්ගය';
+
+  @override
+  String get conditionWords => 'ඔබේ වචනවලින් තත්ත්වය';
+
+  @override
+  String get sku => 'SKU';
+
+  @override
+  String get recordFinding => 'ඔබ සොයාගත් දේ සටහන් කරන්න';
+
+  @override
+  String get address => 'ලිපිනය';
+
+  @override
+  String get moveAsset => 'ගෙන යන්න';
+
+  @override
+  String get moveTo => 'ගෙන යා යුතු ස්ථානය';
+
+  @override
+  String get reason => 'හේතුව';
+
+  @override
+  String get labourCost => 'ශ්‍රම පිරිවැය';
+
+  @override
+  String get partsCost => 'කොටස් පිරිවැය';
+
+  @override
+  String get sendDiagnosis => 'දෝෂ විනිශ්චය යවන්න';
+
+  @override
+  String get diagnosis => 'දෝෂ විනිශ්චය';
+
+  @override
+  String get technician => 'කාර්මිකයා';
+
+  @override
+  String get completeJob => 'කාර්යය අවසන් කරන්න';
+
+  @override
+  String get openFailed => 'මෙම ගොනුව පෙන්විය නොහැක.';
+
+  @override
+  String get savedCopy =>
+      'සම්බන්ධතාවක් නැත. මෙම දුරකථනයේ සුරකින ලද පිටපත පෙන්වයි.';
+
+  @override
+  String get all => 'සියල්ල';
 }

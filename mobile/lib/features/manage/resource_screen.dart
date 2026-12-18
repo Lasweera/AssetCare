@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app_state.dart';
 import '../../core/api.dart';
+import '../../core/cache.dart';
 import '../common.dart';
 
 typedef Item = Map<String, dynamic>;
@@ -60,8 +61,13 @@ class ResourceScreen extends ConsumerStatefulWidget {
 
 class _ResourceScreenState extends ConsumerState<ResourceScreen> {
   late Future<dynamic> _data = _load();
+  bool _saved = false;
 
-  Future<dynamic> _load() => ref.read(remoteProvider).json('GET', widget.path);
+  Future<dynamic> _load() async {
+    final read = await readThrough(ref.read(remoteProvider), ref.read(dbProvider), widget.path);
+    _saved = read.saved;
+    return read.data;
+  }
 
   void _reload() {
     if (!mounted) return;
@@ -105,6 +111,8 @@ class _ResourceScreenState extends ConsumerState<ResourceScreen> {
                     for (final act in widget.actions)
                       FilledButton.tonal(onPressed: () => _run(act, null), child: Text(act.label)),
                   ]),
+                if (_saved && snapshot.hasData)
+                  ListTile(leading: const Icon(Icons.cloud_off), title: Text(context.t.savedCopy)),
                 if (error != null)
                   ListTile(title: Text(error is Offline ? context.t.needsConnection : '$error')),
                 if (snapshot.hasData && rows.isEmpty) ListTile(title: Text(context.t.nothingYet)),

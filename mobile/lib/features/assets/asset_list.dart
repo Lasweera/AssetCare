@@ -9,9 +9,11 @@ import '../common.dart';
 import 'asset_fields.dart';
 
 Future<void> addAsset(BuildContext context, WidgetRef ref) async {
-  final values = await askFields(context, context.t.addAsset, assetForm(context));
-  if (values == null) return;
   final workspace = ref.read(sessionProvider).value!.current.id;
+  final kinds = await categories(ref, workspace);
+  if (!context.mounted) return;
+  final values = await askFields(context, context.t.addAsset, assetForm(context, const {}, kinds));
+  if (values == null) return;
   final id = await ref.read(syncProvider).createAsset(workspace, values);
   // Sent at once when online, which replaces the temporary id.
   final problem = await ref.read(sessionProvider.notifier).syncNow();
@@ -31,6 +33,8 @@ class AssetList extends ConsumerStatefulWidget {
 
 class _AssetListState extends ConsumerState<AssetList> {
   String _query = '';
+  String? _status;
+  String? _condition;
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +43,23 @@ class _AssetListState extends ConsumerState<AssetList> {
     final needle = _query.toLowerCase();
     final shown = [
       for (final row in assets)
-        if (needle.isEmpty || row.data.toLowerCase().contains(needle)) row,
+        if ((needle.isEmpty || row.data.toLowerCase().contains(needle)) &&
+            (_status == null || jsonDecode(row.data)['status'] == _status) &&
+            (_condition == null || jsonDecode(row.data)['condition'] == _condition))
+          row,
     ];
+    Widget filter(String label, List<String> options, String? chosen, void Function(String?) choose) => Expanded(
+          child: DropdownButtonFormField<String?>(
+            initialValue: chosen,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: label),
+            items: [
+              DropdownMenuItem(value: null, child: Text(context.t.all)),
+              for (final o in options) DropdownMenuItem(value: o, child: Text(context.value(o))),
+            ],
+            onChanged: (v) => setState(() => choose(v)),
+          ),
+        );
     return Scaffold(
       appBar: AppBar(title: Text(context.t.assets)),
       floatingActionButton: FloatingActionButton.extended(
@@ -51,6 +70,13 @@ class _AssetListState extends ConsumerState<AssetList> {
           child: TextField(
               decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: context.t.search),
               onChanged: (v) => setState(() => _query = v)),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(spacing: 8, children: [
+            filter(context.t.status, statuses, _status, (v) => _status = v),
+            filter(context.t.condition, conditions, _condition, (v) => _condition = v),
+          ]),
         ),
         Expanded(
           child: RefreshIndicator(

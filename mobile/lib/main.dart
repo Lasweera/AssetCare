@@ -23,7 +23,8 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(routes: [
           return Scaffold(
             body: child,
             bottomNavigationBar: NavigationBar(
-              selectedIndex: paths.indexOf(state.uri.path).clamp(0, 4),
+              // An asset's own page belongs to the Assets tab.
+              selectedIndex: state.uri.path.startsWith('/assets/') ? 1 : paths.indexOf(state.uri.path).clamp(0, 4),
               onDestinationSelected: (i) => context.go(paths[i]),
               destinations: [
                 NavigationDestination(icon: const Icon(Icons.home_outlined), label: context.t.home),

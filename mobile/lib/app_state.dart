@@ -6,6 +6,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/api.dart';
+import 'core/cache.dart';
 import 'core/db.dart';
 import 'core/push.dart';
 import 'core/reminders.dart';
@@ -101,6 +102,10 @@ class SessionNotifier extends AsyncNotifier<Session?> {
     if (session == null) return null;
     try {
       await ref.read(syncProvider).sync(session.current.id);
+      // Kept so they can be read without a connection.
+      for (final list in const ['warranties', 'maintenance?days=365']) {
+        await readThrough(_api, _db, '/workspaces/${session.current.id}/$list');
+      }
       await showReminders(_api, _db);
       return null;
     } on Offline catch (e) {

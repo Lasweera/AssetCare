@@ -424,4 +424,140 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferWaiting => 'Transfer waiting';
+
+  @override
+  String get schedules => 'Schedules';
+
+  @override
+  String get pastWork => 'Work done';
+
+  @override
+  String get repairs => 'Repairs';
+
+  @override
+  String get components => 'Components';
+
+  @override
+  String get documents => 'Documents';
+
+  @override
+  String get otherCosts => 'Costs';
+
+  @override
+  String get movements => 'Movements';
+
+  @override
+  String get recalls => 'Recalls';
+
+  @override
+  String get insights => 'Insights';
+
+  @override
+  String get locations => 'Locations';
+
+  @override
+  String get serviceJobs => 'Service jobs';
+
+  @override
+  String get nextDue => 'Next due';
+
+  @override
+  String get everyDays => 'Repeat every (days)';
+
+  @override
+  String get usageUnit => 'Usage unit, such as km';
+
+  @override
+  String get usageEvery => 'Repeat every (usage)';
+
+  @override
+  String get usageNow => 'Usage reading now';
+
+  @override
+  String get markDone => 'Mark done';
+
+  @override
+  String get markMissed => 'Mark missed';
+
+  @override
+  String get changeStatus => 'Change status';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get sendBack => 'Send back';
+
+  @override
+  String get inviteProvider => 'Invite a service provider';
+
+  @override
+  String get providerEmail => 'Provider\'s email';
+
+  @override
+  String get invitations => 'Invitations';
+
+  @override
+  String get revoke => 'Revoke';
+
+  @override
+  String get removed => 'Removed';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get manufacturer => 'Manufacturer';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get conditionWords => 'Condition in your words';
+
+  @override
+  String get sku => 'SKU';
+
+  @override
+  String get recordFinding => 'Record what you found';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get moveAsset => 'Move';
+
+  @override
+  String get moveTo => 'Move to';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get labourCost => 'Labour cost';
+
+  @override
+  String get partsCost => 'Parts cost';
+
+  @override
+  String get sendDiagnosis => 'Send diagnosis';
+
+  @override
+  String get diagnosis => 'Diagnosis';
+
+  @override
+  String get technician => 'Technician';
+
+  @override
+  String get completeJob => 'Complete the job';
+
+  @override
+  String get openFailed => 'This file cannot be shown.';
+
+  @override
+  String get savedCopy =>
+      'No connection. Showing the copy saved on this phone.';
+
+  @override
+  String get all => 'All';
 }
