@@ -1,5 +1,6 @@
 package com.assetcare.insight;
 
+import com.assetcare.common.Errors;
 import com.assetcare.asset.AssetAccess;
 import com.assetcare.common.RateLimited;
 import com.assetcare.document.DocumentFiles;
@@ -45,6 +46,11 @@ class SuggestionController {
     Result suggest(@AuthenticationPrincipal AuthUser user, @PathVariable UUID workspaceId,
             @PathVariable UUID assetId, @PathVariable UUID documentId) {
         assets.require(user.id(), workspaceId, assetId, Permission.READ_ASSETS);
+        var off = db.sql("""
+                select granted from user_consent where user_id = ? and purpose = 'AUTOMATIC_READING'
+                order by id desc limit 1""")
+                .param(user.id()).query(Boolean.class).optional().filter(granted -> !granted).isPresent();
+        if (off) throw Errors.conflict("Automatic reading is turned off in your settings");
         var file = files.latest(documentId, assetId, workspaceId);
         var duplicates = db.sql("""
                 select distinct d.id as document_id, d.asset_id, d.title

@@ -187,7 +187,7 @@ class RepairController {
                 || repair.getVerification() != VerificationStatus.PROVIDER_SUBMITTED) {
             throw Errors.conflict("Nothing is waiting for review");
         }
-        if (body.approved()) repair.approveSubmission();
+        if (body.approved()) repair.approveSubmission(invitations.approvalLevel(repairId));
         else repair.reopen();
         workflow.changed(asset, repair, user.id(), body.approved() ? "repair.approved" : "repair.reopened",
                 body.approved() ? "Service record approved by owner" : "Repair reopened");

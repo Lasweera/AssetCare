@@ -59,6 +59,24 @@ class AssetExtrasController {
         this.catalog = catalog;
     }
 
+    record Product(String brand, String manufacturer, String model, UUID categoryId, String source) {}
+
+    /** Suggestions from what this workspace has already registered. Nothing is looked up elsewhere. */
+    @GetMapping("/product-suggestions")
+    List<Product> products(@AuthenticationPrincipal AuthUser user, @PathVariable UUID workspaceId,
+            @RequestParam String q) {
+        access.require(user.id(), workspaceId, Permission.READ_ASSETS);
+        var term = q.strip();
+        if (term.length() < 3) return List.of();
+        var like = "%" + term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        return db.sql("""
+                select brand, manufacturer, model, category_id, min(name) as source from asset
+                where workspace_id = :w and (brand is not null or model is not null)
+                    and (name ilike :like or model ilike :like or barcode = :term)
+                group by brand, manufacturer, model, category_id order by source limit 5""")
+                .param("w", workspaceId).param("like", like).param("term", term).query(Product.class).list();
+    }
+
     @PutMapping("/assets/{assetId}/photo") @ResponseStatus(HttpStatus.NO_CONTENT)
     void setPhoto(@AuthenticationPrincipal AuthUser user, @PathVariable UUID workspaceId,
             @PathVariable UUID assetId, @RequestBody PhotoRequest body) {

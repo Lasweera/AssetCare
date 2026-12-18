@@ -137,7 +137,7 @@ class AssetImportController {
                 known(categories, values.get("category"), "category"), values.get("brand"),
                 values.get("manufacturer"), values.get("model"), values.get("serialnumber"), values.get("sku"),
                 value(AssetStatus.class, values.get("status")), value(AssetCondition.class, values.get("condition")),
-                tags, null, null, values.get("barcode"), values.get("externalproductid"), null);
+                tags, null, null, values.get("barcode"), values.get("externalproductid"), null, null, null, null, null);
         var violations = validator.validate(details);
         if (!violations.isEmpty()) {
             var first = violations.iterator().next();

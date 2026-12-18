@@ -14,16 +14,24 @@ public class AccessService {
     }
 
     public MemberRole require(UUID userId, UUID workspaceId) {
+        return member(userId, workspaceId).getRole();
+    }
+
+    private WorkspaceMember member(UUID userId, UUID workspaceId) {
         // 404 rather than 403, so outsiders cannot probe which workspaces exist.
         return members.findByWorkspaceIdAndUserId(workspaceId, userId)
                 .filter(m -> !m.isSuspended())
-                .orElseThrow(() -> Errors.notFound("Workspace not found"))
-                .getRole();
+                .orElseThrow(() -> Errors.notFound("Workspace not found"));
+    }
+
+    /** Whether the role covers the whole workspace for this; a limited manager's covers single assets only. */
+    public boolean covers(UUID userId, UUID workspaceId, Permission permission) {
+        var member = member(userId, workspaceId);
+        return member.getRole().can(permission) && (!member.isLimited() || permission == Permission.READ_MEMBERS);
     }
 
     public MemberRole require(UUID userId, UUID workspaceId, Permission permission) {
-        var role = require(userId, workspaceId);
-        if (!role.can(permission)) throw Errors.forbidden("Your role does not allow this");
-        return role;
+        if (!covers(userId, workspaceId, permission)) throw Errors.forbidden("Your role does not allow this");
+        return require(userId, workspaceId);
     }
 }

@@ -34,13 +34,14 @@ export default function Notifications() {
         <Card title="What to send me">
           <Form submit="Save preferences" fields={[
             { name: 'remindDaysBefore', label: 'Remind me this many days ahead', type: 'number', required: true, value: s.remindDaysBefore },
-            { name: 'quietFrom', label: 'No email from hour', type: 'number', value: s.quietFrom, hint: '0 to 23, in your time zone' },
+            { name: 'quietFrom', label: 'Quiet from hour', type: 'number', value: s.quietFrom, hint: '0 to 23, in your time zone' },
             { name: 'quietTo', label: 'Until hour', type: 'number', value: s.quietTo },
             { name: 'inApp', label: 'Show in the app', type: 'multi', options: s.categories.map((c: any) => c.category), value: s.categories.filter((c: any) => c.inApp).map((c: any) => c.category) },
             { name: 'email', label: 'Send by email', type: 'multi', options: s.categories.map((c: any) => c.category), value: s.categories.filter((c: any) => c.email).map((c: any) => c.category) },
+            { name: 'push', label: 'Send to my phone', type: 'multi', options: s.categories.map((c: any) => c.category), value: s.categories.filter((c: any) => c.push).map((c: any) => c.category) },
             { name: 'mutedWorkspaces', label: 'Mute these workspaces', type: 'multi', options: all.map(w => [w.id, w.name] as [string, string]), value: s.mutedWorkspaces },
-          ]} onSubmit={async ({ inApp, email, ...v }) => {
-            const categories = s.categories.map((c: any) => ({ category: c.category, inApp: inApp.includes(c.category), email: email.includes(c.category) }));
+          ]} onSubmit={async ({ inApp, email, push, ...v }) => {
+            const categories = s.categories.map((c: any) => ({ category: c.category, inApp: inApp.includes(c.category), email: email.includes(c.category), push: push.includes(c.category) }));
             await api('PUT', '/notification-settings', { ...v, categories });
             settings.reload();
             return 'Saved.';

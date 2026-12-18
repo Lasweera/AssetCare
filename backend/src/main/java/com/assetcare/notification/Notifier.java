@@ -25,6 +25,7 @@ class Notifier {
                 coalesce(p.in_app, true), coalesce(p.email, :emailDefault)
             from (%s) t(workspace_id, asset_id, type, title, body, key, extra)
                 join workspace_member m on m.workspace_id = t.workspace_id and not m.suspended and m.role <> 'STAFF'
+                    and m.limit_location_id is null and m.limit_department_id is null
                 join users u on u.id = m.user_id and u.status = 'ACTIVE'
                 left join notification_preference p on p.user_id = m.user_id and p.category = :category
                 left join notification_setting s on s.user_id = m.user_id
@@ -67,6 +68,13 @@ class Notifier {
                     from maintenance_plan p join asset a on a.id = p.asset_id and a.workspace_id = p.workspace_id
                     where a.archived_at is null and p.active and p.next_due_on < current_date"""),
             new Source(Category.DOCUMENT, """
+                    select a.workspace_id, a.id, 'warranty.document_missing', 'Warranty document missing',
+                        a.name || ': ' || w.name || ' has no document attached', 'warranty-doc:' || w.id, current_date
+                    from warranty w join asset a on a.id = w.asset_id and a.workspace_id = w.workspace_id
+                    where a.archived_at is null and w.document_id is null
+                        and (w.ends_on is null or w.ends_on >= current_date)
+                        and w.created_at < now() - interval '1 day'"""),
+            new Source(Category.DOCUMENT, """
                     select a.workspace_id, a.id, 'document.expiring', 'Document expiring',
                         a.name || ': ' || d.title || ' expires on ' || d.expires_on,
                         'document:' || d.id || ':' || d.expires_on, d.expires_on
@@ -105,6 +113,7 @@ class Notifier {
         var category = switch (event.type().substring(0, event.type().indexOf('.'))) {
             case "repair" -> Category.REPAIR;
             case "claim" -> Category.WARRANTY;
+            case "maintenance" -> event.type().equals("maintenance.completed") ? Category.MAINTENANCE : null;
             case "ownership" -> Category.TRANSFER;
             case "movement", "assignment" -> Category.BUSINESS;
             default -> null;

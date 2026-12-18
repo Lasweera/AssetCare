@@ -18,6 +18,7 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 
 /**
  * Plain text pages: wrapped lines, A4 portrait.
@@ -49,6 +50,11 @@ public final class Pdf {
     }
 
     public static byte[] render(List<Line> lines) {
+        return render(lines, List.of());
+    }
+
+    /** The pictures follow the text, one to a page. One the PDF library cannot read, such as WebP, is left out. */
+    public static byte[] render(List<Line> lines, List<byte[]> pictures) {
         var regular = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
         var bold = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
         var margin = 50f;
@@ -75,6 +81,22 @@ public final class Pdf {
                 }
             } finally {
                 if (stream != null) stream.close();
+            }
+            for (var picture : pictures) {
+                PDImageXObject image;
+                try {
+                    image = PDImageXObject.createFromByteArray(document, picture, "photo");
+                } catch (IOException | IllegalArgumentException e) {
+                    continue;
+                }
+                var page = new PDPage(PDRectangle.A4);
+                document.addPage(page);
+                var scale = Math.min(1, Math.min(width / image.getWidth(),
+                        (top - margin) / image.getHeight()));
+                try (var onto = new PDPageContentStream(document, page)) {
+                    onto.drawImage(image, margin, top - image.getHeight() * scale, image.getWidth() * scale,
+                            image.getHeight() * scale);
+                }
             }
             document.save(out);
             return out.toByteArray();

@@ -181,5 +181,16 @@
   "completeJob": "Complete the job",
   "openFailed": "This file cannot be shown.",
   "savedCopy": "No connection. Showing the copy saved on this phone.",
-  "all": "All"
+  "all": "All",
+  "assetType": "Asset type",
+  "ownStatus": "Your own status",
+  "acquired": "How it was acquired",
+  "ownership": "Ownership",
+  "ownFields": "Your own fields",
+  "sendToPhone": "Send to my phone",
+  "quietFrom": "Quiet from hour",
+  "quietTo": "Until hour",
+  "automaticReading": "Automatic reading",
+  "openToYou": "Open to you",
+  "onlyPhotos": "Or only these photographs"
 }

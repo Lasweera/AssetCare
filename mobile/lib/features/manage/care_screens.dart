@@ -86,6 +86,15 @@ Widget workScreen(BuildContext context, String asset) => ResourceScreen(
     );
 
 /// Overdue and coming maintenance across the workspace; a row opens its asset.
+/// Single assets opened to a member who does not see the whole register.
+Widget sharedScreen(BuildContext context, String workspace) => ResourceScreen(
+      title: context.t.openToYou,
+      path: '$workspace/shared-assets',
+      heading: (c, r) => r['name'] as String,
+      detail: (c, r) => [r['brand'], r['model']].whereType<String>().join(' '),
+      onTap: (context, row) => open(context, plansScreen(context, '$workspace/assets/${row['assetId']}')),
+    );
+
 Widget dueScreen(BuildContext context, String workspace) => ResourceScreen(
       title: context.t.maintenanceDue,
       path: '$workspace/maintenance?days=365',

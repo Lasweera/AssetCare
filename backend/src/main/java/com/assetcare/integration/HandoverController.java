@@ -151,7 +151,7 @@ class HandoverController {
         access.require(user.id(), workspaceId, Permission.WRITE_ASSETS);
         var offer = close(user, id, "ACCEPTED");
         var asset = assets.register(user.id(), workspaceId, new AssetDetails(offer.name(), null, null,
-                offer.brand(), null, offer.model(), offer.serialNumber(), null, null, null, null, null, null, null, null, null));
+                offer.brand(), null, offer.model(), offer.serialNumber(), null, null, null, null, null, null, null, null, null, null, null, null, null));
         db.sql("""
                 insert into purchase (asset_id, workspace_id, purchased_on, price, currency, vendor, invoice_number, created_by_id)
                 values (?, ?, ?, ?, ?, ?, ?, ?)""")

@@ -28,11 +28,14 @@ import org.springframework.web.bind.annotation.RestController;
 class TransferController {
     record StartRequest(
             @NotBlank @Email @Size(max = 254) String recipientEmail,
-            Set<@NotNull RecordCategory> share) {
+            Set<@NotNull RecordCategory> share,
+            /** Single photographs to pass on, when not all of them. */
+            Set<@NotNull UUID> photoIds) {
         StartRequest {
             recipientEmail = recipientEmail == null ? null : recipientEmail.strip().toLowerCase(Locale.ROOT);
             // Nothing is shared unless the owner chooses it.
             share = share == null ? Set.of() : share;
+            photoIds = photoIds == null ? Set.of() : photoIds;
         }
     }
 
@@ -48,7 +51,7 @@ class TransferController {
     @PostMapping("/workspaces/{workspaceId}/assets/{assetId}/transfers") @ResponseStatus(HttpStatus.CREATED)
     TransferService.TransferView start(@AuthenticationPrincipal AuthUser user, @PathVariable UUID workspaceId,
             @PathVariable UUID assetId, @Valid @RequestBody StartRequest body) {
-        return service.start(user.id(), workspaceId, assetId, body.recipientEmail(), body.share());
+        return service.start(user.id(), workspaceId, assetId, body.recipientEmail(), body.share(), body.photoIds());
     }
 
     @GetMapping("/workspaces/{workspaceId}/assets/{assetId}/transfers")

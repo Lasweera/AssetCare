@@ -218,8 +218,10 @@ class MaintenanceController {
         var record = new MaintenanceRecord(assetId, workspaceId, null);
         record.apply(body.title(), body.work(), body.status(), body.scheduledOn());
         records.saveAndFlush(record);
-        timeline.add(asset, user.id(), "maintenance.recorded", "Maintenance recorded: " + body.title(),
-                record.getId());
+        // Work logged as finished is a completion, whether or not a schedule asked for it.
+        var done = "COMPLETED".equals(String.valueOf(body.status()));
+        timeline.add(asset, user.id(), done ? "maintenance.completed" : "maintenance.recorded",
+                (done ? "Maintenance done: " : "Maintenance recorded: ") + body.title(), record.getId());
         return MaintenanceRecords.view(record, workspaceId);
     }
 

@@ -85,6 +85,8 @@ class Pusher {
                     left join notification_setting s on s.user_id = n.user_id
                 where n.pushed_at is null and n.in_app and n.created_at > now() - interval '2 days'
                     and exists (select 1 from device_token d where d.user_id = n.user_id)
+                    and not exists (select 1 from notification_preference p where p.user_id = n.user_id
+                        and p.category = n.category and not p.push)
                     and (select c.granted from user_consent c where c.user_id = n.user_id
                         and c.purpose = 'PUSH_NOTIFICATIONS' order by c.id desc limit 1)
                     and exists (select 1 from workspace_member m where m.workspace_id = n.workspace_id

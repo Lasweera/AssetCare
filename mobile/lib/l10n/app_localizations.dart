@@ -1191,6 +1191,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get all;
+
+  /// No description provided for @assetType.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset type'**
+  String get assetType;
+
+  /// No description provided for @ownStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own status'**
+  String get ownStatus;
+
+  /// No description provided for @acquired.
+  ///
+  /// In en, this message translates to:
+  /// **'How it was acquired'**
+  String get acquired;
+
+  /// No description provided for @ownership.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership'**
+  String get ownership;
+
+  /// No description provided for @ownFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own fields'**
+  String get ownFields;
+
+  /// No description provided for @sendToPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to my phone'**
+  String get sendToPhone;
+
+  /// No description provided for @quietFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet from hour'**
+  String get quietFrom;
+
+  /// No description provided for @quietTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Until hour'**
+  String get quietTo;
+
+  /// No description provided for @automaticReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic reading'**
+  String get automaticReading;
+
+  /// No description provided for @openToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to you'**
+  String get openToYou;
+
+  /// No description provided for @onlyPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Or only these photographs'**
+  String get onlyPhotos;
 }
 
 class _AppLocalizationsDelegate

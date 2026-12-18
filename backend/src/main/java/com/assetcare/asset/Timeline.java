@@ -24,7 +24,7 @@ public class Timeline {
 
     /** Call inside the transaction that makes the change being recorded. */
     public void add(Asset asset, UUID actorId, String type, String summary, UUID recordId) {
-        publish(events.save(new AssetEvent(asset.getId(), asset.getWorkspaceId(), actorId, type, summary, recordId)));
+        publish(events.saveAndFlush(new AssetEvent(asset.getId(), asset.getWorkspaceId(), actorId, type, summary, recordId)));
     }
 
     /** For entries about a record that a service provider may have written. */
@@ -32,7 +32,7 @@ public class Timeline {
             VerificationStatus verification) {
         var event = new AssetEvent(asset.getId(), asset.getWorkspaceId(), actorId, type, summary, recordId);
         if (verification != VerificationStatus.OWNER_REPORTED) event.submittedByProvider(verification);
-        publish(events.save(event));
+        publish(events.saveAndFlush(event));
     }
 
     private void publish(AssetEvent e) {

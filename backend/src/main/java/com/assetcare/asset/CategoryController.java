@@ -43,7 +43,7 @@ class CategoryController {
 
     @GetMapping
     List<CategoryView> list(@AuthenticationPrincipal AuthUser user, @PathVariable UUID workspaceId) {
-        access.require(user.id(), workspaceId, Permission.READ_ASSETS);
+        access.require(user.id(), workspaceId);
         return categories.findVisible(workspaceId).stream().map(CategoryView::of).toList();
     }
 

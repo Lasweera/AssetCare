@@ -3,7 +3,7 @@
 import { t } from '@/lib/i18n';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLoad, Card, Table, Failed, words } from '@/lib/ui';
 import { useWorkspace } from './layout';
 
@@ -21,6 +21,11 @@ export default function Home() {
   const expiring = useLoad<any[]>(`${base}/warranties/expiring?days=30`);
   const assets = useLoad(`${base}/assets?page=0`);
   const [picked, setPicked] = useState('');
+  // A member without the whole register has no overview; their assets are on the Assets page.
+  const shared = useLoad<any[]>(`${base}/shared-assets`);
+  useEffect(() => {
+    if (home.error && shared.data?.length) router.replace('/assets');
+  }, [home.error, shared.data, router]);
   const h = home.data, d = dashboard.data;
   const business = ws.type === 'BUSINESS';
   const asset = picked || assets.data?.items[0]?.id;

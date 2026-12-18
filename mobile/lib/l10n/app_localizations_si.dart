@@ -561,4 +561,37 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get all => 'සියල්ල';
+
+  @override
+  String get assetType => 'වත්කම් වර්ගය';
+
+  @override
+  String get ownStatus => 'ඔබේම තත්ත්වය';
+
+  @override
+  String get acquired => 'ලබාගත් ආකාරය';
+
+  @override
+  String get ownership => 'අයිතිය';
+
+  @override
+  String get ownFields => 'ඔබේම ක්ෂේත්‍ර';
+
+  @override
+  String get sendToPhone => 'මගේ දුරකථනයට යවන්න';
+
+  @override
+  String get quietFrom => 'නිහඬ කාලය ආරම්භ වන පැය';
+
+  @override
+  String get quietTo => 'මෙම පැය දක්වා';
+
+  @override
+  String get automaticReading => 'ස්වයංක්‍රීය කියවීම';
+
+  @override
+  String get openToYou => 'ඔබට විවෘත';
+
+  @override
+  String get onlyPhotos => 'නැතහොත් මේ ඡායාරූප පමණක්';
 }

@@ -29,13 +29,15 @@ class AssetController {
             String manufacturer, String model, String serialNumber, String sku, AssetStatus status,
             AssetCondition condition, List<String> tags, Map<String, String> customFields, Integer version,
             Instant archivedAt, Instant createdAt, Instant updatedAt, UUID locationId, String barcode,
-            String externalProductId, String conditionLabel, UUID photoDocumentId) {
+            String externalProductId, String conditionLabel, UUID photoDocumentId, String assetType,
+            String acquisitionMethod, String ownershipStatus, String statusLabel) {
         static AssetView of(Asset a) {
             return new AssetView(a.getId(), a.getPublicCode(), a.getName(), a.getDescription(), a.getCategoryId(),
                     a.getBrand(), a.getManufacturer(), a.getModel(), a.getSerialNumber(), a.getSku(), a.getStatus(),
                     a.getCondition(), a.getTags(), a.getCustomFields(), a.getVersion(), a.getArchivedAt(),
                     a.getCreatedAt(), a.getUpdatedAt(), a.getLocationId(), a.getBarcode(), a.getExternalProductId(),
-                    a.getConditionLabel(), a.getPhotoDocumentId());
+                    a.getConditionLabel(), a.getPhotoDocumentId(), a.getAssetType(), a.getAcquisitionMethod(),
+                    a.getOwnershipStatus(), a.getStatusLabel());
         }
     }
 

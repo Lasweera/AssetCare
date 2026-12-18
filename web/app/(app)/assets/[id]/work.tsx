@@ -177,6 +177,8 @@ export function Custody({ path, changed }: Props) {
 export function Sharing({ path, changed }: Props) {
   const codes = useLoad(`${path}/qr-codes`);
   const transfers = useLoad(`${path}/transfers`);
+  const documents = useLoad<any[]>(`${path}/documents`);
+  const photos = (documents.data ?? []).filter(d => d.type === 'PHOTO').map(d => [d.id, d.title] as [string, string]);
   const [image, setImage] = useState('');
   return (
     <>
@@ -200,6 +202,7 @@ export function Sharing({ path, changed }: Props) {
         <Form submit="Send to new owner" fields={[
           { name: 'recipientEmail', type: 'email', required: true },
           { name: 'share', label: 'History to pass on (private documents never go)', type: 'multi', options: shareable },
+          ...(photos.length ? [{ name: 'photoIds', label: 'Or only these photographs', type: 'multi' as const, options: photos }] : []),
         ]} onSubmit={async v => {
           if (!window.confirm(`Once ${v.recipientEmail} accepts, this asset leaves your workspace. Continue?`)) return;
           await api('POST', `${path}/transfers`, v); transfers.reload(); changed(); close();
@@ -214,15 +217,28 @@ export function Sharing({ path, changed }: Props) {
 
 export function Passport({ path }: Props) {
   const { data } = useLoad(`${path}/passport`);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const photos: any[] = data?.documents.filter((d: any) => d.type === 'PHOTO') ?? [];
   return (
     <Card title="Digital passport">
       <div className="bar">
         {['pdf', 'json', 'csv', 'condition'].map(f => (
-          <Action key={f} plain={f !== 'pdf'} run={() => download(`${path}/passport/export?format=${f}`)}>
+          <Action key={f} plain={f !== 'pdf'} run={() => download(`${path}/passport/export?format=${f}${f === 'condition' ? chosen.map(id => `&photo=${id}`).join('') : ''}`)}>
             {f === 'condition' ? 'Condition report' : f.toUpperCase()}
           </Action>
         ))}
       </div>
+      {!!photos.length && (
+        <fieldset>
+          <legend>{t('Photographs to put in the condition report (up to 8)')}</legend>
+          {photos.map(d => (
+            <label key={d.id} className="check">
+              <input type="checkbox" checked={chosen.includes(d.id)} disabled={chosen.length >= 8 && !chosen.includes(d.id)}
+                onChange={e => setChosen(e.target.checked ? [...chosen, d.id] : chosen.filter(i => i !== d.id))} /> {d.title}
+            </label>
+          ))}
+        </fieldset>
+      )}
       {data && (
         <>
           <p>Owners: {data.ownership.length} · Warranties: {data.warranties.length} · Repairs: {data.repairs.length} · Maintenance: {data.maintenance.length} · Inspections: {data.inspections.length} · Documents: {data.documents.length}</p>

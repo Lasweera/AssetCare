@@ -55,9 +55,12 @@ class TransferService {
     private final MailService mail;
     private final TransactionTemplate transaction;
 
-    TransferService(TransferRepository transfers, AssetAccess assets, AssetCatalog catalog, AccessService access,
+    private final org.springframework.jdbc.core.simple.JdbcClient db;
+
+    TransferService(org.springframework.jdbc.core.simple.JdbcClient db, TransferRepository transfers, AssetAccess assets, AssetCatalog catalog, AccessService access,
             RecordVisibility visibility, OwnershipHistory ownership, QrPrivacy qrCodes, Custody custody, Timeline timeline,
             UserRepository users, AuditLogRepository audit, MailService mail, TransactionTemplate transaction) {
+        this.db = db;
         this.transfers = transfers;
         this.assets = assets;
         this.catalog = catalog;
@@ -73,13 +76,26 @@ class TransferService {
         this.transaction = transaction;
     }
 
-    TransferView start(UUID userId, UUID workspaceId, UUID assetId, String email, Set<RecordCategory> share) {
+    TransferView start(UUID userId, UUID workspaceId, UUID assetId, String email, Set<RecordCategory> share,
+            Set<UUID> photoIds) {
         assets.requireActive(userId, workspaceId, assetId, Permission.MANAGE_ASSETS);
         var transfer = transaction.execute(status -> {
             transfers.expire(assetId, TransferStatus.PENDING, TransferStatus.EXPIRED);
             // A second pending transfer for the asset hits a unique index and becomes 409.
             var created = transfers.saveAndFlush(new OwnershipTransfer(assetId, workspaceId, email, share, userId,
                     Instant.now().plus(Duration.ofDays(7))));
+            for (var photo : photoIds) {
+                // Only photographs of this asset that the sender can see.
+                if (db.sql("""
+                        insert into transfer_photo (transfer_id, document_id)
+                        select ?, d.id from document d
+                        where d.id = ? and d.asset_id = ? and d.type = 'PHOTO' and d.deleted_at is null
+                            and (d.workspace_id = ? or exists (select 1 from photo_grant g
+                                where g.document_id = d.id and g.recipient_workspace_id = ?))""")
+                        .params(created.getId(), photo, assetId, workspaceId, workspaceId).update() == 0) {
+                    throw Errors.badRequest("Choose photographs of this asset");
+                }
+            }
             audit.save(AuditLog.of("transfer.started", userId).workspace(workspaceId).target(created.getId()));
             return created;
         });
@@ -137,6 +153,16 @@ class TransferService {
             close(transferId, TransferStatus.ACCEPTED);
 
             visibility.share(assetId, from, targetWorkspaceId, categories, transferId);
+            // Photographs picked one by one, and, with all photographs, those the sender had been given.
+            db.sql("""
+                    insert into photo_grant (asset_id, recipient_workspace_id, document_id)
+                    select :asset, :to, document_id from transfer_photo where transfer_id = :transfer
+                    union
+                    select :asset, :to, document_id from photo_grant
+                    where asset_id = :asset and recipient_workspace_id = :from and :all
+                    on conflict do nothing""")
+                    .param("asset", assetId).param("to", targetWorkspaceId).param("from", from)
+                    .param("transfer", transferId).param("all", categories.contains(RecordCategory.PHOTO)).update();
             custody.release(assetId);
             asset.transferTo(targetWorkspaceId, keepCategory);
             qrCodes.makeAllPrivate(assetId);

@@ -20,6 +20,9 @@ public class WorkspaceMember {
     @Enumerated(EnumType.STRING) @JdbcTypeCode(SqlTypes.NAMED_ENUM) private MemberRole role;
     @CreationTimestamp private Instant createdAt;
     private boolean suspended;
+    /** A manager limited to one place or team; written with SQL. */
+    @jakarta.persistence.Column(insertable = false, updatable = false) private UUID limitLocationId;
+    @jakarta.persistence.Column(insertable = false, updatable = false) private UUID limitDepartmentId;
 
     protected WorkspaceMember() {}
 
@@ -32,5 +35,6 @@ public class WorkspaceMember {
     UUID getUserId() { return userId; }
     MemberRole getRole() { return role; }
     boolean isSuspended() { return suspended; }
+    boolean isLimited() { return limitLocationId != null || limitDepartmentId != null; }
     void changeRole(MemberRole value) { role = value; }
 }

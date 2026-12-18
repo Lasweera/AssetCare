@@ -42,7 +42,7 @@ export default function Asset() {
     <>
       <h1>{a.name}</h1>
       <p className="muted">
-        {[a.brand, a.model].filter(Boolean).join(' ')} · {a.publicCode} · {words(a.status)}
+        {[a.brand, a.model].filter(Boolean).join(' ')} · {a.publicCode} · {a.statusLabel ?? words(a.status)}
         {a.condition && ` · Condition: ${a.conditionLabel ?? words(a.condition)}`}
         {a.archivedAt && ' · Archived'}
       </p>
@@ -78,11 +78,12 @@ export default function Asset() {
 function Overview({ path, asset, changed }: { path: string; asset: any; changed: () => void }) {
   const { base } = useWorkspace();
   const categories = useLoad(`${base}/categories`);
+  const own = useLoad<any[]>(`${base}/statuses`);
   return (
     <Card title="Details">
-      {categories.data && (
-        <Form key={asset.version} submit="Save changes" fields={assetFields(categories.data, asset)} onSubmit={async v => {
-          await api('PUT', path, { ...assetBody(v), version: asset.version, customFields: asset.customFields });
+      {categories.data && own.data && (
+        <Form key={asset.version} submit="Save changes" fields={assetFields(categories.data, asset, own.data)} onSubmit={async v => {
+          await api('PUT', path, { ...assetBody(v), version: asset.version });
           changed();
           return 'Saved.';
         }} />

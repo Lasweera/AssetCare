@@ -11,10 +11,11 @@ import 'asset_fields.dart';
 Future<void> addAsset(BuildContext context, WidgetRef ref) async {
   final workspace = ref.read(sessionProvider).value!.current.id;
   final kinds = await categories(ref, workspace);
+  final own = await ownStatuses(ref, workspace);
   if (!context.mounted) return;
-  final values = await askFields(context, context.t.addAsset, assetForm(context, const {}, kinds));
+  final values = await askFields(context, context.t.addAsset, assetForm(context, const {}, kinds, own));
   if (values == null) return;
-  final id = await ref.read(syncProvider).createAsset(workspace, values);
+  final id = await ref.read(syncProvider).createAsset(workspace, assetValues(values));
   // Sent at once when online, which replaces the temporary id.
   final problem = await ref.read(sessionProvider.notifier).syncNow();
   if (!context.mounted) return;

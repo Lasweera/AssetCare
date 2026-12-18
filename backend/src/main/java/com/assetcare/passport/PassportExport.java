@@ -94,7 +94,7 @@ final class PassportExport {
     }
 
     /** For a buyer: what is known about the state of the thing, and who says so. */
-    static byte[] conditionReport(Passport p) {
+    static byte[] conditionReport(Passport p, List<byte[]> pictures) {
         var lines = new ArrayList<Pdf.Line>();
         var a = p.asset();
         heading(lines, "Condition report", 18);
@@ -112,9 +112,18 @@ final class PassportExport {
         if (defects.isEmpty()) line(lines, "None recorded. This does not mean there are none.");
         defects.forEach(i -> line(lines, date(i.inspectedAt()) + ": " + i.defects()));
 
-        heading(lines, "Repairs", 13);
-        if (p.repairs().isEmpty()) line(lines, "None recorded.");
-        p.repairs().forEach(r -> line(lines, r.issue() + " - " + r.status() + " [" + r.verification() + "]"
+        // Kept apart, so a buyer can tell what rests on the owner's word alone.
+        var supported = p.repairs().stream().filter(r -> !"OWNER_REPORTED".equals(String.valueOf(r.verification()))
+                && !"PROVIDER_SUBMITTED".equals(String.valueOf(r.verification()))).toList();
+        heading(lines, "Approved or independently supported service history", 13);
+        if (supported.isEmpty()) line(lines, "None recorded.");
+        supported.forEach(r -> line(lines, r.issue() + " - " + r.status() + " [" + r.verification() + "]"
+                + (r.providerName() == null ? "" : ", " + r.providerName())
+                + (r.completedOn() == null ? "" : ", " + r.completedOn())));
+        heading(lines, "Other repairs, not independently checked", 13);
+        var others = p.repairs().stream().filter(r -> !supported.contains(r)).toList();
+        if (others.isEmpty()) line(lines, "None recorded.");
+        others.forEach(r -> line(lines, r.issue() + " - " + r.status() + " [" + r.verification() + "]"
                 + (r.completedOn() == null ? "" : ", " + r.completedOn())));
 
         heading(lines, "Maintenance", 13);
@@ -132,7 +141,7 @@ final class PassportExport {
         var photos = p.documents().stream().filter(d -> "PHOTO".equals(String.valueOf(d.type()))).toList();
         if (photos.isEmpty()) line(lines, "None.");
         photos.forEach(d -> line(lines, d.title()));
-        return Pdf.render(lines);
+        return Pdf.render(lines, pictures);
     }
 
     private static String date(java.time.Instant instant) {

@@ -113,13 +113,23 @@ Widget transfersScreen(BuildContext context, String asset) {
     heading: (c, r) => r['recipientEmail'] as String,
     detail: (c, r) => c.value(r['status']),
     actions: [
-      formAct(
-          t.startTransfer,
-          (_) => [
-                Field('recipientEmail', t.recipientEmail, required: true),
-                Field('share', t.historyToPass, multi: true, options: _shareable),
-              ],
-          (api, _, v) => api.json('POST', '$asset/transfers', v)),
+      Act(t.startTransfer, (context, api, _) async {
+        final documents = (await api.json('GET', '$asset/documents') as List).cast<Map<String, dynamic>>();
+        final photos = {
+          for (final d in documents)
+            if (d['type'] == 'PHOTO') d['id'] as String: d['title'] as String,
+        };
+        if (!context.mounted) return false;
+        final values = await askFields(context, t.startTransfer, [
+          Field('recipientEmail', t.recipientEmail, required: true),
+          Field('share', t.historyToPass, multi: true, options: _shareable),
+          if (photos.isNotEmpty)
+            Field('photoIds', t.onlyPhotos, multi: true, options: [...photos.keys], labels: photos),
+        ]);
+        if (values == null) return false;
+        await api.json('POST', '$asset/transfers', values);
+        return true;
+      }),
     ],
     rowActions: [
       Act(t.cancel, (context, api, row) async {

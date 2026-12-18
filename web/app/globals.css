@@ -44,7 +44,7 @@ button, .button { background: var(--teal); color: #fff; border: 0; border-radius
 button.plain { background: transparent; color: var(--teal); border: 1px solid var(--line); }
 button:disabled { opacity: .6; cursor: default; }
 :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-.scroll { overflow-x: auto; }
+.scroll { overflow-x: auto; position: relative; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: .8rem; color: var(--muted); }

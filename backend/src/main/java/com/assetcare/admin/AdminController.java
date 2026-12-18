@@ -64,6 +64,41 @@ class AdminController {
         }
     }
 
+    record Verification(UUID userId, String email, String providerName, String organisation, String evidence,
+            String status, String note) {}
+
+    record Decision(
+            @jakarta.validation.constraints.NotNull
+            @jakarta.validation.constraints.Pattern(regexp = "IDENTITY_VERIFIED|ORGANISATION_VERIFIED|REJECTED")
+            String status,
+            /** What was checked, or why not. */
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 500) String note) {}
+
+    @GetMapping("/provider-verifications")
+    List<Verification> verifications(@AuthenticationPrincipal AuthUser user) {
+        require(user);
+        return db.sql("""
+                select v.user_id, u.email, v.provider_name, v.organisation, v.evidence, v.status, v.note
+                from provider_verification v join users u on u.id = v.user_id
+                order by v.status = 'PENDING' desc, v.requested_at desc limit 200""")
+                .query(Verification.class).list();
+    }
+
+    @PostMapping("/provider-verifications/{userId}") @ResponseStatus(HttpStatus.NO_CONTENT) @Transactional
+    public void decide(@AuthenticationPrincipal AuthUser user, @PathVariable UUID userId,
+            @jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody Decision body) {
+        require(user);
+        // Nobody vouches for themselves.
+        if (userId.equals(user.id())) throw Errors.badRequest("Another administrator must check your own request");
+        if (db.sql("""
+                update provider_verification set status = ?, note = ?, decided_by_id = ?, decided_at = now()
+                where user_id = ?""")
+                .params(body.status(), body.note(), user.id(), userId).update() == 0) {
+            throw Errors.notFound("Request not found");
+        }
+        audit.save(AuditLog.of("provider." + body.status().toLowerCase(Locale.ROOT), user.id()).target(userId));
+    }
+
     @GetMapping("/overview")
     Overview overview(@AuthenticationPrincipal AuthUser user) {
         require(user);

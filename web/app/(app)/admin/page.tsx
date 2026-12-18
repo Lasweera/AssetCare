@@ -11,6 +11,8 @@ export default function Admin() {
   const overview = useLoad('/admin/overview');
   const users = useLoad(`/admin/users?q=${encodeURIComponent(q)}&page=${page}`);
   const events = useLoad('/admin/audit');
+  const checks = useLoad<any[]>('/admin/provider-verifications');
+  const [checking, setChecking] = useState<any>();
   const o = overview.data;
   const act = (path: string) => () => api('POST', `/admin/users/${path}`).then(() => { users.reload(); events.reload(); });
   return (
@@ -40,6 +42,17 @@ export default function Admin() {
           <button className="plain" disabled={!page} onClick={() => setPage(page - 1)}>{t("Previous")}</button>
           <button className="plain" disabled={(page + 1) * 50 >= (users.data?.total ?? 0)} onClick={() => setPage(page + 1)}>Next</button>
         </div>
+      </Card>
+      <Card title="Provider verification requests">
+        <Table rows={checks.data} empty="No requests." columns={['email', 'providerName', 'organisation', 'evidence', 'status', 'note']}
+          actions={r => <button className="plain" onClick={() => setChecking(r)}>{t('Decide')}</button>} />
+        {checking && <Form key={checking.userId} submit="Record decision" fields={[
+          { name: 'status', label: 'Decision', type: 'select', required: true, options: ['IDENTITY_VERIFIED', 'ORGANISATION_VERIFIED', 'REJECTED'] },
+          { name: 'note', label: 'What you checked, or why not', required: true },
+        ]} onSubmit={async v => {
+          await api('POST', `/admin/provider-verifications/${checking.userId}`, v);
+          setChecking(undefined); checks.reload(); events.reload();
+        }} />}
       </Card>
       <Card title="Recent sign-in and administration events">
         <Table rows={events.data} empty="Nothing yet." columns={['at', 'action', 'actor', 'ip']} />

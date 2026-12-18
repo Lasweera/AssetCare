@@ -23,8 +23,19 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/users/me/consents")
 class ConsentController {
-    /** Sending notification text through Google to reach the phone. */
-    enum Purpose { PUSH_NOTIFICATIONS }
+    enum Purpose {
+        /** Sending notification text through Google to reach the phone. */
+        PUSH_NOTIFICATIONS(false),
+        /** Reading text out of documents on this server, to suggest what to record. */
+        AUTOMATIC_READING(true);
+
+        /** Nothing leaves this server, so this one is on until turned off. */
+        final boolean byDefault;
+
+        Purpose(boolean byDefault) {
+            this.byDefault = byDefault;
+        }
+    }
 
     record Consent(Purpose purpose, boolean granted, Instant recordedAt) {}
 
@@ -46,7 +57,7 @@ class ConsentController {
                         .query((row, i) -> new Consent(purpose, row.getBoolean("granted"),
                                 instant(row.getTimestamp("recorded_at"))))
                         .optional()
-                        .orElse(new Consent(purpose, false, null)))
+                        .orElse(new Consent(purpose, purpose.byDefault, null)))
                 .toList();
     }
 

@@ -39,6 +39,10 @@ public class Asset {
     private String barcode;
     private String externalProductId;
     private String conditionLabel;
+    private String assetType;
+    private String acquisitionMethod;
+    private String ownershipStatus;
+    private String statusLabel;
     /** Written with SQL, so saving the asset leaves it alone. */
     @jakarta.persistence.Column(insertable = false, updatable = false) private UUID photoDocumentId;
     @Version private Integer version;
@@ -68,6 +72,10 @@ public class Asset {
         barcode = d.barcode();
         externalProductId = d.externalProductId();
         conditionLabel = d.conditionLabel();
+        assetType = d.assetType();
+        acquisitionMethod = d.acquisitionMethod();
+        ownershipStatus = d.ownershipStatus();
+        statusLabel = d.statusLabel();
         status = d.status() == null ? AssetStatus.ACTIVE : d.status();
         condition = d.condition();
         customFields = d.customFields();
@@ -84,6 +92,10 @@ public class Asset {
         if (!keepCategory) categoryId = null;
         description = null;
         customFields = null;
+        // How the last owner came by it, and their names for things, are theirs.
+        acquisitionMethod = null;
+        ownershipStatus = null;
+        statusLabel = null;
         tags = List.of();
         status = AssetStatus.ACTIVE;
     }
@@ -93,30 +105,42 @@ public class Asset {
     }
 
     public void checkedOut() {
+        var before = status;
         if (status == AssetStatus.ACTIVE || status == AssetStatus.AVAILABLE) status = AssetStatus.IN_USE;
+        if (status != before) statusLabel = null;
     }
 
     public void checkedIn(AssetCondition returned) {
+        var before = status;
         condition = returned;
         if (returned == AssetCondition.DAMAGED || returned == AssetCondition.NON_FUNCTIONAL) {
             status = AssetStatus.DAMAGED;
         } else if (status == AssetStatus.IN_USE) {
             status = AssetStatus.AVAILABLE;
         }
+        if (status != before) statusLabel = null;
     }
 
     public void damaged() {
+        var before = status;
         status = AssetStatus.DAMAGED;
+        if (status != before) statusLabel = null;
     }
 
     public void lost() {
+        var before = status;
         status = AssetStatus.LOST;
+        if (status != before) statusLabel = null;
     }
 
     public UUID getLocationId() { return locationId; }
     public String getBarcode() { return barcode; }
     public String getExternalProductId() { return externalProductId; }
     public String getConditionLabel() { return conditionLabel; }
+    public String getAssetType() { return assetType; }
+    public String getAcquisitionMethod() { return acquisitionMethod; }
+    public String getOwnershipStatus() { return ownershipStatus; }
+    public String getStatusLabel() { return statusLabel; }
     public UUID getPhotoDocumentId() { return photoDocumentId; }
 
     public void assessed(AssetCondition latest) {
@@ -125,12 +149,14 @@ public class Asset {
 
     /** Only moves between "in service" and "under repair"; lost, sold and the like are left alone. */
     public void underRepair(boolean open) {
+        var before = status;
         if (open && (status == AssetStatus.ACTIVE || status == AssetStatus.IN_USE || status == AssetStatus.AVAILABLE
                 || status == AssetStatus.DAMAGED)) {
             status = AssetStatus.UNDER_REPAIR;
         } else if (!open && status == AssetStatus.UNDER_REPAIR) {
             status = AssetStatus.ACTIVE;
         }
+        if (status != before) statusLabel = null;
     }
 
     void archive() { archivedAt = Instant.now(); }

@@ -59,12 +59,14 @@ class AssetDetail extends ConsumerWidget {
 
     Future<void> edit() async {
       final kinds = await categories(ref, workspace);
+      final own = await ownStatuses(ref, workspace);
       if (!context.mounted) return;
-      final values = await askFields(context, t.editAsset, assetForm(context, asset, kinds));
-      if (values == null) return;
+      final filled = await askFields(context, t.editAsset, assetForm(context, asset, kinds, own));
+      if (filled == null) return;
+      final values = assetValues(filled);
       final changes = <String, dynamic>{
         for (final f in editable)
-          if (values[f] != asset[f]) f: values[f],
+          if (jsonEncode(values[f]) != jsonEncode(f == 'customFields' ? asset[f] ?? const {} : asset[f])) f: values[f],
       };
       if (changes.isEmpty) return;
       await sync.updateAsset(workspace, id, changes);

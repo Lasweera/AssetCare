@@ -8,6 +8,7 @@ import { Action, Card, Form, Table, useLoad } from '@/lib/ui';
 import { useWorkspace } from '../layout';
 import { applyPrefs } from '@/lib/prefs';
 import { TwoStep } from './two-step';
+import { Categories, MemberAccess, Statuses } from './register';
 
 const roles = ['OWNER', 'ADMIN', 'MANAGER', 'STAFF', 'MEMBER'];
 const topics = ['asset', 'purchase', 'warranty', 'claim', 'document', 'maintenance', 'repair', 'inspection', 'component', 'assignment', 'movement', 'ownership'];
@@ -25,6 +26,8 @@ export default function Settings() {
   const keys = useLoad(admin ? `${base}/api-keys` : null);
   const hooks = useLoad(admin ? `${base}/webhooks` : null);
   const [secret, setSecret] = useState('');
+  const [access, setAccess] = useState<any>();
+  const reading = consents.data?.find(c => c.purpose === 'AUTOMATIC_READING');
   const u = me.data;
   return (
     <>
@@ -55,6 +58,15 @@ export default function Settings() {
           <Action plain run={() => api('PUT', '/users/me/consents/PUSH_NOTIFICATIONS', { granted: !push.granted }).then(consents.reload)}>
             {push.granted ? 'Withdraw' : 'Allow'}
           </Action>
+          {reading && (
+            <>
+              <p className="muted">{t("Automatic reading suggests details from your documents. It runs on this service; nothing is sent elsewhere.")}</p>
+              <p>{t("Automatic reading")}: <b>{t(reading.granted ? 'On' : 'Off')}</b></p>
+              <Action plain run={() => api('PUT', '/users/me/consents/AUTOMATIC_READING', { granted: !reading.granted }).then(consents.reload)}>
+                {reading.granted ? 'Turn off' : 'Turn on'}
+              </Action>
+            </>
+          )}
         </Card>
       )}
       <TwoStep />
@@ -76,12 +88,16 @@ export default function Settings() {
                 api('PATCH', `/workspaces/${ws.id}/members/${r.id}`, { role: e.target.value }).then(members.reload, x => alert(x.message))}>
                 {roles.map(role => <option key={role}>{role}</option>)}
               </select>
+              {(r.role === 'MANAGER' || r.role === 'STAFF') && <button className="plain" onClick={() => setAccess(r)}>{t('Access')}</button>}
               <Action plain confirm={`Remove ${r.displayName}?`} run={() => api('DELETE', `/workspaces/${ws.id}/members/${r.id}`).then(members.reload)}>Remove</Action>
             </>
           ) : undefined} />
         {admin && <Table rows={invitations.data} empty="No open invitations." columns={['email', 'role', 'status', 'expiresAt']}
           actions={r => r.status === 'PENDING' && <Action plain run={() => api('DELETE', `/workspaces/${ws.id}/invitations/${r.id}`).then(invitations.reload)}>{t("Cancel")}</Action>} />}
       </Card>
+      {access && <MemberAccess key={access.id} member={access} done={() => setAccess(undefined)} />}
+      <Categories />
+      {admin && <Statuses />}
       {admin && (
         <>
           {secret && <Card title="Copy this now. It is not shown again."><code style={{ wordBreak: 'break-all' }}>{secret}</code></Card>}

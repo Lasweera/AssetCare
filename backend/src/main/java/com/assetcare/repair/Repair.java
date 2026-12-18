@@ -97,7 +97,8 @@ public class Repair {
         verification = VerificationStatus.PROVIDER_SUBMITTED;
     }
 
-    void approveSubmission() { verification = VerificationStatus.OWNER_APPROVED; }
+    /** level is what approval amounts to: more when the provider has been checked. */
+    void approveSubmission(VerificationStatus level) { verification = level; }
 
     /** The owner disputes what the provider submitted, so work carries on. */
     void reopen() {

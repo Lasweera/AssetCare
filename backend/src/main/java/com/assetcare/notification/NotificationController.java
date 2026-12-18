@@ -36,7 +36,8 @@ class NotificationController {
 
     record Inbox(long unread, List<Item> items) {}
 
-    record Preference(@NotNull Category category, boolean inApp, boolean email) {}
+    /** push is left as it was when not sent. */
+    record Preference(@NotNull Category category, boolean inApp, boolean email, Boolean push) {}
 
     record Settings(@NotNull @Min(1) @Max(365) Integer remindDaysBefore, @Min(0) @Max(23) Integer quietFrom,
             @Min(0) @Max(23) Integer quietTo, @NotNull List<@Valid @NotNull Preference> categories,
@@ -106,11 +107,11 @@ class NotificationController {
         var timing = db.sql("""
                 select remind_days_before, quiet_from, quiet_to from notification_setting where user_id = ?""")
                 .param(user.id()).query(Timing.class).optional().orElse(new Timing(30, null, null));
-        var chosen = db.sql("select category, in_app, email from notification_preference where user_id = ?")
+        var chosen = db.sql("select category, in_app, email, push from notification_preference where user_id = ?")
                 .param(user.id()).query(Preference.class).list();
         var categories = Arrays.stream(Category.values())
                 .map(c -> chosen.stream().filter(p -> p.category() == c).findFirst()
-                        .orElse(new Preference(c, true, c.emailByDefault)))
+                        .orElse(new Preference(c, true, c.emailByDefault, true)))
                 .toList();
         var muted = db.sql("select workspace_id from workspace_mute where user_id = ?")
                 .param(user.id()).query(UUID.class).list();
@@ -129,9 +130,12 @@ class NotificationController {
                 .params(user.id(), body.remindDaysBefore(), body.quietFrom(), body.quietTo()).update();
         for (var p : body.categories()) {
             db.sql("""
-                    insert into notification_preference (user_id, category, in_app, email) values (?, ?, ?, ?)
-                    on conflict (user_id, category) do update set in_app = excluded.in_app, email = excluded.email""")
-                    .params(user.id(), p.category().name(), p.inApp(), p.email()).update();
+                    insert into notification_preference (user_id, category, in_app, email, push)
+                    values (:user, :category, :inApp, :email, coalesce(cast(:push as boolean), true))
+                    on conflict (user_id, category) do update set in_app = excluded.in_app, email = excluded.email,
+                        push = coalesce(cast(:push as boolean), notification_preference.push)""")
+                    .param("user", user.id()).param("category", p.category().name()).param("inApp", p.inApp())
+                    .param("email", p.email()).param("push", p.push()).update();
         }
         db.sql("delete from workspace_mute where user_id = ?").param(user.id()).update();
         for (var workspaceId : body.mutedWorkspaces()) {

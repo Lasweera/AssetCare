@@ -29,17 +29,17 @@ integrations (24), and SMS (22.2) are cancelled. Hosting, iOS, Google Play and t
 
 ## Records and workflows
 
-- [ ] Asset type, acquisition method, ownership status; custom fields on screen (5.1)
-- [ ] Business statuses that administrators can set up (5.1)
-- [ ] Own categories and subcategories on screen (5.2)
-- [ ] Sharing selected assets with a household member (20)
-- [ ] Managers limited to their department or location (3.5)
-- [ ] Resale condition report (13.5)
-- [ ] Verifying a service provider's identity and organisation (11.4)
-- [ ] Notifications for a missing warranty document and completed maintenance (9.3, 10.4)
-- [ ] Quiet hours on the phone; push choice per category (22.3)
-- [ ] Choosing photographs to transfer (13.3)
-- [ ] Product lookup when registering, document classification, a switch for automatic reading (23)
+- [x] Asset type, acquisition method, ownership status; custom fields on screen (5.1)
+- [x] Business statuses that administrators can set up (5.1)
+- [x] Own categories and subcategories on screen (5.2)
+- [x] Sharing selected assets with a household member (20)
+- [x] Managers limited to their department or location (3.5)
+- [x] Resale condition report (13.5)
+- [x] Verifying a service provider's identity and organisation (11.4)
+- [x] Notifications for a missing warranty document and completed maintenance (9.3, 10.4)
+- [x] Quiet hours on the phone; push choice per category (22.3)
+- [x] Choosing photographs to transfer (13.3)
+- [x] Product lookup when registering, document classification, a switch for automatic reading (23) — product lookup searches this workspace's own register, not an outside product database; on the web only
 
 ## Operations and quality
 

@@ -19,6 +19,8 @@ public class Custody {
 
     /** Call when the asset leaves the workspace: nothing stays assigned or waiting. */
     public void release(UUID assetId) {
+        // Sharing belonged to the old workspace and must not come back with the asset.
+        db.sql("delete from asset_share where asset_id = ?").param(assetId).update();
         db.sql("update asset_assignment set returned_at = now() where asset_id = ? and returned_at is null")
                 .param(assetId).update();
         db.sql("update asset_movement set status = 'CANCELLED' where asset_id = ? and status = 'PENDING'")

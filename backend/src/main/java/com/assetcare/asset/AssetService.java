@@ -39,9 +39,12 @@ class AssetService {
     private final OwnershipHistory ownership;
     private final AssetSearch related;
 
-    AssetService(AssetRepository assets, AssetCategoryRepository categories, AssetAccess assetAccess,
+    private final org.springframework.jdbc.core.simple.JdbcClient db;
+
+    AssetService(org.springframework.jdbc.core.simple.JdbcClient db, AssetRepository assets, AssetCategoryRepository categories, AssetAccess assetAccess,
             AccessService access, Timeline timeline, AuditLogRepository audit, OwnershipHistory ownership,
             AssetSearch related) {
+        this.db = db;
         this.assets = assets;
         this.categories = categories;
         this.assetAccess = assetAccess;
@@ -56,6 +59,7 @@ class AssetService {
     public Registration register(UUID userId, UUID workspaceId, AssetDetails details) {
         access.require(userId, workspaceId, Permission.WRITE_ASSETS);
         check(workspaceId, details);
+        details = withOwnStatus(workspaceId, details);
         // A warning, not a rule: two items can share a serial number. Checked before saving.
         var duplicate = details.serialNumber() != null && assets
                 .existsByWorkspaceIdAndSerialNumberIgnoreCaseAndArchivedAtIsNull(workspaceId, details.serialNumber());
@@ -75,6 +79,12 @@ class AssetService {
             throw Errors.conflict("Someone else changed this asset. Reload it.");
         }
         check(workspaceId, details);
+        // Changing the built-in status while leaving the old name in place drops the name.
+        if (details.statusLabel() != null && details.statusLabel().equals(asset.getStatusLabel())
+                && details.status() != null && details.status() != asset.getStatus()) {
+            details = details.withoutStatusLabel();
+        }
+        details = withOwnStatus(workspaceId, details);
         var oldStatus = asset.getStatus();
         var oldCondition = asset.getCondition();
         asset.apply(details);
@@ -141,6 +151,15 @@ class AssetService {
             return cb.and(where.toArray(Predicate[]::new));
         };
         return assets.findAll(spec, PageRequest.of(page, size, order.and(Sort.by("id"))));
+    }
+
+    /** A status the workspace has named also decides which built-in status the asset is in. */
+    private AssetDetails withOwnStatus(UUID workspaceId, AssetDetails details) {
+        if (details.statusLabel() == null) return details;
+        var base = db.sql("select base::text from workspace_status where workspace_id = ? and name = ?")
+                .params(workspaceId, details.statusLabel()).query(String.class).optional()
+                .orElseThrow(() -> Errors.badRequest("Unknown status"));
+        return details.withStatus(AssetStatus.valueOf(base));
     }
 
     private void check(UUID workspaceId, AssetDetails details) {

@@ -8,14 +8,16 @@ import { Card, Form, conditions, statuses, useLoad, words } from '@/lib/ui';
 import { useWorkspace } from '../../layout';
 import { assetBody, assetFields } from '../fields';
 import { documentTypes } from '../[id]/records';
+import { categoryName } from '../../settings/register';
 
 const steps = ['Basics', 'Brand and model', 'Purchase', 'Warranty', 'Documents', 'Photos', 'Review'];
-const basics = ['name', 'categoryId', 'status', 'condition', 'description'];
+const basics = ['name', 'categoryId', 'status', 'statusLabel', 'condition', 'description'];
 
 export default function NewAsset() {
   const { base } = useWorkspace();
   const router = useRouter();
   const categories = useLoad<any[]>(`${base}/categories`);
+  const own = useLoad<any[]>(`${base}/statuses`);
   const draftKey = `ac-draft-${base}`;
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -51,6 +53,9 @@ export default function NewAsset() {
     </label>
   );
   const fields = assetFields(categories.data).filter(f => !basics.includes(f.name));
+  // From what this workspace has registered before; nothing is filled in until asked.
+  const known = useLoad<any[]>((draft.name?.trim().length ?? 0) >= 3
+    ? `${base}/product-suggestions?q=${encodeURIComponent(draft.name.trim())}` : null);
 
   async function save() {
     setError('');
@@ -127,7 +132,7 @@ export default function NewAsset() {
 
   const review = Object.entries(draft).filter(([, v]) => v);
   const reviewText = (name: string, value: string) =>
-    name === 'categoryId' ? categories.data?.find(c => c.id === value)?.name ?? '—' : words(value);
+    name === 'categoryId' ? categoryName(categories.data, value) : words(value);
 
   return (
     <>
@@ -144,12 +149,35 @@ export default function NewAsset() {
         <form className="form" onSubmit={next}>
           {step === 0 && <>
             {input('name', 'Name')}
-            {choice('categoryId', 'Category', (categories.data ?? []).map(c => [c.id, c.name]))}
+            {choice('categoryId', 'Category', (categories.data ?? []).map(c => [c.id, categoryName(categories.data, c.id)]))}
             {choice('status', 'Status', statuses.map(v => [v, words(v)]))}
+            {!!own.data?.length && choice('statusLabel', 'Your own status', own.data.map(s => [s.name, s.name]))}
             {choice('condition', 'Condition', conditions.map(v => [v, words(v)]))}
-            {input('description', 'Description')}
+            {input('description', 'Notes')}
+            {!!known.data?.length && (
+              <div className="wide">
+                <p className="muted">{t('Like something you registered before?')}</p>
+                {known.data.map((k, i) => (
+                  <button key={i} type="button" className="plain" onClick={() => setDraft(d => ({
+                    ...d, ...Object.fromEntries(['brand', 'manufacturer', 'model', 'categoryId'].filter(n => k[n]).map(n => [n, k[n]])),
+                  }))}>
+                    {t('Copy from')} {k.source}: {[k.brand, k.model].filter(Boolean).join(' ')}
+                  </button>
+                ))}
+              </div>
+            )}
           </>}
-          {step === 1 && fields.map(f => input(f.name, f.label ?? f.name.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, c => c.toUpperCase())))}
+          {step === 1 && fields.map(f => {
+            const label = f.label ?? f.name.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, c => c.toUpperCase());
+            if (f.type === 'select') return choice(f.name, label, (f.options as string[]).map(v => [v, words(v)]));
+            if (f.type !== 'textarea') return input(f.name, label);
+            return (
+              <label className="field wide" key={f.name}>{t(label)}
+                <textarea rows={3} value={draft[f.name] ?? ''} onChange={e => set(f.name, e.target.value)} />
+                {f.hint && <small>{t(f.hint)}</small>}
+              </label>
+            );
+          })}
           {step === 2 && <>
             {input('purchasedOn', 'Purchase date', 'date')}{input('price', 'Price', 'number')}{input('currency', 'Currency')}
             {input('vendor', 'Vendor')}{input('invoiceNumber', 'Invoice number')}

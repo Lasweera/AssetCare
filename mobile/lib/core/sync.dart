@@ -13,6 +13,7 @@ const _uuid = Uuid();
 const assetFields = [
   'name', 'description', 'categoryId', 'brand', 'manufacturer', 'model', 'serialNumber', 'sku',
   'status', 'condition', 'tags', 'customFields', 'barcode', 'externalProductId', 'conditionLabel',
+  'assetType', 'acquisitionMethod', 'ownershipStatus', 'statusLabel',
 ];
 
 /// Offline-first changes and the two-way sync (queue out, then changes in).

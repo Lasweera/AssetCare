@@ -564,4 +564,37 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get all => 'அனைத்தும்';
+
+  @override
+  String get assetType => 'சொத்து வகை';
+
+  @override
+  String get ownStatus => 'உங்கள் சொந்த நிலை';
+
+  @override
+  String get acquired => 'பெறப்பட்ட விதம்';
+
+  @override
+  String get ownership => 'உரிமை';
+
+  @override
+  String get ownFields => 'உங்கள் சொந்த புலங்கள்';
+
+  @override
+  String get sendToPhone => 'என் தொலைபேசிக்கு அனுப்பு';
+
+  @override
+  String get quietFrom => 'அமைதி தொடங்கும் மணி';
+
+  @override
+  String get quietTo => 'இந்த மணி வரை';
+
+  @override
+  String get automaticReading => 'தானியங்கு வாசிப்பு';
+
+  @override
+  String get openToYou => 'உங்களுக்குத் திறந்தவை';
+
+  @override
+  String get onlyPhotos => 'அல்லது இந்தப் படங்கள் மட்டும்';
 }

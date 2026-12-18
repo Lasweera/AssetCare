@@ -560,4 +560,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get all => 'All';
+
+  @override
+  String get assetType => 'Asset type';
+
+  @override
+  String get ownStatus => 'Your own status';
+
+  @override
+  String get acquired => 'How it was acquired';
+
+  @override
+  String get ownership => 'Ownership';
+
+  @override
+  String get ownFields => 'Your own fields';
+
+  @override
+  String get sendToPhone => 'Send to my phone';
+
+  @override
+  String get quietFrom => 'Quiet from hour';
+
+  @override
+  String get quietTo => 'Until hour';
+
+  @override
+  String get automaticReading => 'Automatic reading';
+
+  @override
+  String get openToYou => 'Open to you';
+
+  @override
+  String get onlyPhotos => 'Or only these photographs';
 }

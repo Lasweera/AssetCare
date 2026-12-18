@@ -47,10 +47,13 @@ class PassportController {
     private final Timeline timeline;
     private final AuditLogRepository audit;
 
-    PassportController(AssetAccess assets, AssetCatalog catalog, OwnershipHistory ownership,
+    private final com.assetcare.document.DocumentFiles files;
+
+    PassportController(com.assetcare.document.DocumentFiles files, AssetAccess assets, AssetCatalog catalog, OwnershipHistory ownership,
             WarrantyRecords warranties, PurchaseRecords purchases, DocumentRecords documents, Timeline timeline,
             AuditLogRepository audit, MaintenanceRecords maintenance, RepairRecords repairs,
             InspectionRecords inspections, ComponentRecords components) {
+        this.files = files;
         this.assets = assets;
         this.catalog = catalog;
         this.ownership = ownership;
@@ -71,10 +74,22 @@ class PassportController {
         return build(assets.require(user.id(), workspaceId, assetId, Permission.READ_ASSETS));
     }
 
+    /** Only photographs listed for this asset are put in, at most eight. */
+    private java.util.List<byte[]> photographs(Passport passport, UUID assetId, UUID workspaceId,
+            java.util.List<UUID> chosen) {
+        if (chosen == null) return java.util.List.of();
+        return passport.documents().stream()
+                .filter(d -> "PHOTO".equals(String.valueOf(d.type())) && chosen.contains(d.id()))
+                .limit(8)
+                .map(d -> files.latest(d.id(), assetId, workspaceId).content())
+                .toList();
+    }
+
     /** Document files are not included: download them individually. */
     @GetMapping("/export")
     ResponseEntity<Object> export(@AuthenticationPrincipal AuthUser user, @PathVariable UUID workspaceId,
-            @PathVariable UUID assetId, @RequestParam(defaultValue = "json") String format) {
+            @PathVariable UUID assetId, @RequestParam(defaultValue = "json") String format,
+            @RequestParam(required = false) java.util.List<UUID> photo) {
         var asset = assets.require(user.id(), workspaceId, assetId, Permission.READ_ASSETS);
         var type = switch (format) {
             case "json" -> "application/json";
@@ -86,7 +101,8 @@ class PassportController {
         Object body = switch (format) {
             case "csv" -> PassportExport.csv(passport);
             case "pdf" -> PassportExport.pdf(passport);
-            case "condition" -> PassportExport.conditionReport(passport);
+            case "condition" -> PassportExport.conditionReport(passport,
+                    photographs(passport, asset.getId(), workspaceId, photo));
             default -> passport;
         };
         audit.save(AuditLog.of("passport.exported", user.id()).workspace(workspaceId).target(assetId));

@@ -55,12 +55,15 @@ class MoreScreen extends ConsumerWidget {
             Field('remindDaysBefore', t.daysAhead, number: true, required: true, value: '${s['remindDaysBefore']}'),
             Field('inApp', t.showInApp, multi: true, options: names, value: on('inApp')),
             Field('email', t.sendByEmail, multi: true, options: names, value: on('email')),
+            Field('push', t.sendToPhone, multi: true, options: names, value: on('push')),
+            Field('quietFrom', t.quietFrom, number: true, value: s['quietFrom']?.toString()),
+            Field('quietTo', t.quietTo, number: true, value: s['quietTo']?.toString()),
           ]);
           if (values == null) return;
           await api.json('PUT', '/notification-settings', {
             'remindDaysBefore': (values['remindDaysBefore'] as num).toInt(),
-            'quietFrom': s['quietFrom'],
-            'quietTo': s['quietTo'],
+            'quietFrom': (values['quietFrom'] as num?)?.toInt(),
+            'quietTo': (values['quietTo'] as num?)?.toInt(),
             'mutedWorkspaces': s['mutedWorkspaces'],
             'categories': [
               for (final name in names)
@@ -68,6 +71,7 @@ class MoreScreen extends ConsumerWidget {
                   'category': name,
                   'inApp': (values['inApp'] as List).contains(name),
                   'email': (values['email'] as List).contains(name),
+                  'push': (values['push'] as List).contains(name),
                 },
             ],
           });
@@ -102,19 +106,25 @@ class MoreScreen extends ConsumerWidget {
     Future<void> privacy() => attempt(context, () async {
           final consents = (await api.json('GET', '/users/me/consents') as List).cast<Map<String, dynamic>>();
           final allowed = consents.any((c) => c['purpose'] == 'PUSH_NOTIFICATIONS' && c['granted'] == true);
+          final reading = consents.any((c) => c['purpose'] == 'AUTOMATIC_READING' && c['granted'] == true);
           if (!context.mounted) return;
           final values = await askFields(context, t.privacy, [
             Field('allow', t.pushConsent, multi: true, options: const ['PUSH_NOTIFICATIONS'],
                 value: allowed ? 'PUSH_NOTIFICATIONS' : ''),
+            Field('reading', t.automaticReading, multi: true, options: const ['AUTOMATIC_READING'],
+                value: reading ? 'AUTOMATIC_READING' : ''),
           ]);
           if (values == null) return;
           await api.json('PUT', '/users/me/consents/PUSH_NOTIFICATIONS',
               {'granted': (values['allow'] as List).isNotEmpty});
+          await api.json('PUT', '/users/me/consents/AUTOMATIC_READING',
+              {'granted': (values['reading'] as List).isNotEmpty});
           if (context.mounted) context.say(t.saved);
         });
 
     final entries = <(IconData, String, VoidCallback)>[
       (Icons.sync, t.sync, () => open(context, const SyncScreen())),
+      (Icons.folder_shared, t.openToYou, () => open(context, sharedScreen(context, base))),
       (Icons.shield, t.warranties, () => open(context, allWarrantiesScreen(context, base))),
       (Icons.event, t.maintenanceDue, () => open(context, dueScreen(context, base))),
       (Icons.handyman, t.repairs, () => open(context, openRepairsScreen(context, base))),

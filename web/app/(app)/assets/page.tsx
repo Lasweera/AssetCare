@@ -7,6 +7,7 @@ import { api, download } from '@/lib/api';
 import { Action, Card, Failed, Form, Table, conditions, statuses, useLoad, words } from '@/lib/ui';
 import { useWorkspace } from '../layout';
 import { Badge, Photo, warrantyState } from './badges';
+import { categoryName } from '../settings/register';
 
 export default function Assets() {
   const { base } = useWorkspace();
@@ -21,9 +22,11 @@ export default function Assets() {
   const categories = useLoad(`${base}/categories`);
   const locations = useLoad(`${base}/locations`);
   const saved = useLoad(`${base}/saved-filters`);
+  // For members who do not see the whole register.
+  const shared = useLoad<any[]>(`${base}/shared-assets`);
   const current = new URLSearchParams(query);
   const items: any[] | undefined = list.data?.items;
-  const category = (r: any) => words(categories.data?.find((c: any) => c.id === r.categoryId)?.name);
+  const category = (r: any) => categoryName(categories.data, r.categoryId);
   const place = (r: any) => words(locations.data?.find((l: any) => l.id === r.locationId)?.name);
   const pick = (r: any) => (
     <input type="checkbox" aria-label={`Select ${r.name}`} checked={picked.includes(r.id)}
@@ -40,6 +43,11 @@ export default function Assets() {
   return (
     <>
       <h1>{t("Assets")}</h1>
+      {list.error && !!shared.data?.length && (
+        <Card title="Open to you">
+          <Table rows={shared.data} empty="—" columns={[['Name', r => <Link href={`/assets/${r.assetId}`}>{r.name}</Link>], 'brand', 'model', 'publicCode']} />
+        </Card>
+      )}
       <div className="bar">
         <Link className="button" href="/assets/new">{t("Add asset")}</Link>
         {picked.length > 0 && (
@@ -56,7 +64,7 @@ export default function Assets() {
           <label>{t('Set status')}{' '}
             <select value="" onChange={e => {
               const status = e.target.value;
-              onEach(a => api('PUT', `${base}/assets/${a.id}`, { ...a, status })).catch(x => window.alert(x.message));
+              onEach(a => api('PUT', `${base}/assets/${a.id}`, { ...a, status, statusLabel: null })).catch(x => window.alert(x.message));
             }}>
               <option value="">—</option>
               {statuses.map(v => <option key={v} value={v}>{words(v)}</option>)}
@@ -82,7 +90,7 @@ export default function Assets() {
       <Card title="Search and filter">
         <Form key={query} submit="Apply" fields={[
           { name: 'q', label: 'Name, serial, brand, model, code', value: current.get('q') },
-          { name: 'categoryId', label: 'Category', type: 'select', value: current.get('categoryId'), options: (categories.data ?? []).map((c: any) => [c.id, c.name]) },
+          { name: 'categoryId', label: 'Category', type: 'select', value: current.get('categoryId'), options: (categories.data ?? []).map((c: any) => [c.id, categoryName(categories.data, c.id)]) },
           { name: 'status', type: 'select', options: statuses, value: current.get('status') },
           { name: 'condition', type: 'select', options: conditions, value: current.get('condition') },
           { name: 'locationId', label: 'Location', type: 'select', value: current.get('locationId'), options: (locations.data ?? []).map((l: any) => [l.id, l.name]) },
