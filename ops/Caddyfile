@@ -1,0 +1,7 @@
+{$DOMAIN} {
+	# Above the 10 MB upload limit; the application limits everything else further.
+	request_body {
+		max_size 11MB
+	}
+	reverse_proxy api:3000
+}

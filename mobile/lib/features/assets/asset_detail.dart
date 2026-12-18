@@ -1,0 +1,227 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../../app_state.dart';
+import '../../core/api.dart';
+import '../common.dart';
+import 'asset_fields.dart';
+
+class AssetDetail extends ConsumerWidget {
+  const AssetDetail(this.id, {super.key});
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final matching = (ref.watch(assetsProvider).value ?? const []).where((a) => a.id == id);
+    if (matching.isEmpty) return _Gone(id);
+    final row = matching.first;
+    final asset = jsonDecode(row.data) as Map<String, dynamic>;
+    final workspace = row.workspaceId;
+    final pending = (ref.watch(queueProvider).value ?? const []).any((op) => op.assetId == id);
+    final t = context.t;
+    final sync = ref.read(syncProvider);
+
+    Future<void> send() async {
+      final problem = await ref.read(sessionProvider.notifier).syncNow();
+      if (problem != null && context.mounted) context.say(t.savedOffline);
+    }
+
+    Future<void> capture(String type, String title, List<Field> fields,
+        Map<String, dynamic> Function(Map<String, dynamic>) body) async {
+      final values = await askFields(context, title, fields);
+      if (values == null) return;
+      await sync.record(workspace, id, type, body(values));
+      await send();
+    }
+
+    /// The file is copied so it is still there when the connection returns.
+    Future<void> attach(String path, String name, String type) async {
+      final folder = await getApplicationDocumentsDirectory();
+      final copy = await File(path).copy('${folder.path}/${DateTime.now().microsecondsSinceEpoch}-$name');
+      await sync.upload(workspace, id, copy.path, type, name);
+      await send();
+    }
+
+    Future<void> edit() async {
+      final values = await askFields(context, t.editAsset, assetForm(context, asset));
+      if (values == null) return;
+      final changes = <String, dynamic>{
+        for (final f in ['name', 'brand', 'model', 'serialNumber', 'barcode', 'condition', 'status', 'description'])
+          if (values[f] != asset[f]) f: values[f],
+      };
+      if (changes.isEmpty) return;
+      await sync.updateAsset(workspace, id, changes);
+      await send();
+    }
+
+    Future<void> maintenance() => capture('maintenance', t.recordMaintenance, [
+          Field('title', t.title, required: true),
+          Field('description', t.workDone, lines: 3),
+          Field('providerName', t.provider),
+          Field('cost', t.cost, number: true),
+          Field('currency', t.currency, value: 'LKR'),
+        ], (v) {
+          final title = v.remove('title');
+          // A currency without a cost is not sent.
+          if (v['cost'] == null) v.remove('currency');
+          return {
+            'title': title,
+            'status': 'COMPLETED',
+            'work': {...v, 'completedAt': DateTime.now().toUtc().toIso8601String()},
+          };
+        });
+
+    Future<void> damage() => capture('repair', t.reportDamage,
+        [Field('issue', t.issue, required: true), Field('description', t.description, lines: 3)], (v) => v);
+
+    Future<void> inspect() => capture('inspection', t.inspect, [
+          Field('condition', t.condition, options: conditions, required: true),
+          Field('observations', t.observations, lines: 3),
+          Field('defects', t.defects, lines: 2),
+        ], (v) => {...v, 'inspectedAt': DateTime.now().toUtc().toIso8601String()});
+
+    Future<void> photo() async {
+      final shot = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 2048, imageQuality: 85);
+      if (shot != null) await attach(shot.path, shot.name, 'PHOTO');
+    }
+
+    Future<void> document() async {
+      final file = await FilePicker.pickFile(
+          type: FileType.custom, allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg', 'webp']);
+      if (file?.path != null) await attach(file!.path!, file.name, 'OTHER');
+    }
+
+    final actions = <(IconData, String, VoidCallback)>[
+      (Icons.edit, t.editAsset, edit),
+      (Icons.build, t.recordMaintenance, maintenance),
+      (Icons.report_problem, t.reportDamage, damage),
+      (Icons.fact_check, t.inspect, inspect),
+      (Icons.photo_camera, t.addPhoto, photo),
+      (Icons.attach_file, t.addDocument, document),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: Text(row.name)),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Text([asset['brand'], asset['model'], asset['publicCode']].nonNulls.where((s) => s != '').join(' · ')),
+        Wrap(spacing: 8, children: [
+          Chip(label: Text(words(asset['status']))),
+          if (asset['condition'] != null) Chip(label: Text(words(asset['condition']))),
+          if (pending) Chip(avatar: const Icon(Icons.cloud_upload, size: 18), label: Text(t.notSynced)),
+        ]),
+        if (asset['serialNumber'] != null) Text('${t.serialNumber}: ${asset['serialNumber']}'),
+        if (asset['description'] != null) Text(asset['description'] as String),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final (icon, label, run) in actions)
+            OutlinedButton.icon(onPressed: run, icon: Icon(icon), label: Text(label)),
+        ]),
+        if (!id.startsWith('local-')) ...[
+          const Divider(height: 32),
+          _QrLabel(workspace, id),
+          const Divider(height: 32),
+          _History(workspace, id),
+        ],
+      ]),
+    );
+  }
+}
+
+/// The asset is no longer under this id: it was just sent and got its real one.
+class _Gone extends ConsumerStatefulWidget {
+  const _Gone(this.id);
+  final String id;
+
+  @override
+  ConsumerState<_Gone> createState() => _GoneState();
+}
+
+class _GoneState extends ConsumerState<_Gone> {
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  Future<void> _follow() async {
+    final moved = await ref.read(dbProvider).meta('moved:${widget.id}');
+    if (moved != null && mounted) context.pushReplacement('/assets/$moved');
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(appBar: AppBar());
+}
+
+class _QrLabel extends ConsumerStatefulWidget {
+  const _QrLabel(this.workspace, this.id);
+  final String workspace;
+  final String id;
+
+  @override
+  ConsumerState<_QrLabel> createState() => _QrLabelState();
+}
+
+class _QrLabelState extends ConsumerState<_QrLabel> {
+  String? _url;
+
+  Future<void> _show() async {
+    final api = ref.read(apiProvider);
+    final path = '/workspaces/${widget.workspace}/assets/${widget.id}/qr-codes';
+    try {
+      final codes = await api.json('GET', path) as List;
+      final live = codes.where((c) => c['revokedAt'] == null);
+      final code = live.isNotEmpty
+          ? live.first
+          : await api.json('POST', path, {'publicView': false, 'publicFields': <String>[]});
+      if (mounted) setState(() => _url = code['url'] as String);
+    } on Offline {
+      if (mounted) context.say(context.t.needsConnection);
+    } on ApiError catch (e) {
+      if (mounted) context.say(e.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => _url == null
+      ? TextButton.icon(onPressed: _show, icon: const Icon(Icons.qr_code), label: Text(context.t.qrCode))
+      : Center(
+          child: QrImageView(data: _url!, size: 200, backgroundColor: Colors.white, semanticsLabel: context.t.qrCode));
+}
+
+class _History extends ConsumerStatefulWidget {
+  const _History(this.workspace, this.id);
+  final String workspace;
+  final String id;
+
+  @override
+  ConsumerState<_History> createState() => _HistoryState();
+}
+
+class _HistoryState extends ConsumerState<_History> {
+  late final Future<dynamic> _timeline =
+      ref.read(apiProvider).json('GET', '/workspaces/${widget.workspace}/assets/${widget.id}/timeline?page=0');
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+        future: _timeline,
+        builder: (context, snapshot) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(context.t.history, style: Theme.of(context).textTheme.titleMedium),
+          if (snapshot.hasError) Text(context.t.historyOffline),
+          for (final event in (snapshot.data?['items'] as List?) ?? const [])
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(event['summary'] as String),
+              subtitle: Text(MaterialLocalizations.of(context)
+                  .formatMediumDate(DateTime.parse(event['occurredAt'] as String).toLocal())),
+            ),
+        ]),
+      );
+}

@@ -1,0 +1,5 @@
+package com.assetcare.document;
+
+public enum DocumentType {
+    RECEIPT, INVOICE, WARRANTY, MANUAL, SPECIFICATION, SERVICE_REPORT, INSPECTION_REPORT, INSURANCE, PHOTO, OTHER
+}

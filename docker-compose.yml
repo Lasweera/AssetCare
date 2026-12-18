@@ -1,0 +1,31 @@
+# Local development services only. Host ports are offset to avoid clashing with other projects.
+name: assetcare
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: assetcare
+      POSTGRES_PASSWORD: assetcare_dev
+      POSTGRES_DB: assetcare
+    ports: ['127.0.0.1:5433:5432']
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U assetcare']
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ['127.0.0.1:6380:6379']
+
+  # Object storage is added with document uploads: the minio/minio image can no longer be pulled.
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
+
+volumes:
+  postgres-data:

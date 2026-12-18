@@ -1,0 +1,16 @@
+target/
+backend/data/
+*.class
+.env
+.env.*
+!.env.example
+!.env.prod.example
+backups/
+.idea/
+*.iml
+
+web/node_modules/
+web/.next/
+web/next-env.d.ts
+web/*.tsbuildinfo
+backend/data/

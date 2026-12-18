@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'app_state.dart';
+import 'features/assets/asset_detail.dart';
+import 'features/assets/asset_list.dart';
+import 'features/auth/login_screen.dart';
+import 'features/common.dart';
+import 'features/more/alerts_screen.dart';
+import 'features/more/sync_screen.dart';
+import 'features/scan/scan_screen.dart';
+import 'l10n/app_localizations.dart';
+
+void main() => runApp(const ProviderScope(child: AssetCareApp()));
+
+final routerProvider = Provider<GoRouter>((ref) => GoRouter(routes: [
+      // Branches are built only when visited, so the camera starts with the scan tab.
+      ShellRoute(
+        builder: (context, state, child) {
+          const paths = ['/', '/scan', '/alerts', '/sync'];
+          return Scaffold(
+            body: child,
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: paths.indexOf(state.uri.path).clamp(0, 3),
+              onDestinationSelected: (i) => context.go(paths[i]),
+              destinations: [
+                NavigationDestination(icon: const Icon(Icons.inventory_2_outlined), label: context.t.assets),
+                NavigationDestination(icon: const Icon(Icons.qr_code_scanner), label: context.t.scan),
+                NavigationDestination(icon: const Icon(Icons.notifications_outlined), label: context.t.alerts),
+                NavigationDestination(icon: const Icon(Icons.sync), label: context.t.sync),
+              ],
+            ),
+          );
+        },
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const AssetList()),
+          GoRoute(path: '/scan', builder: (_, _) => const ScanScreen()),
+          GoRoute(path: '/alerts', builder: (_, _) => const AlertsScreen()),
+          GoRoute(path: '/sync', builder: (_, _) => const SyncScreen()),
+          GoRoute(path: '/assets/:id', builder: (_, state) => AssetDetail(state.pathParameters['id']!)),
+        ],
+      ),
+    ]));
+
+class AssetCareApp extends ConsumerWidget {
+  const AssetCareApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider);
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0F766E), primary: const Color(0xFF13294B), secondary: const Color(0xFF0F766E)),
+      scaffoldBackgroundColor: const Color(0xFFF7F7F4),
+      inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+    );
+    const delegates = AppLocalizations.localizationsDelegates;
+    const locales = AppLocalizations.supportedLocales;
+    if (session.value == null) {
+      return MaterialApp(
+        title: 'AssetCare',
+        theme: theme,
+        localizationsDelegates: delegates,
+        supportedLocales: locales,
+        home: session.isLoading ? const Scaffold(body: Center(child: CircularProgressIndicator())) : const LoginScreen(),
+      );
+    }
+    return MaterialApp.router(
+      title: 'AssetCare',
+      theme: theme,
+      localizationsDelegates: delegates,
+      supportedLocales: locales,
+      routerConfig: ref.watch(routerProvider),
+    );
+  }
+}

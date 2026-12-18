@@ -1,0 +1,89 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app_state.dart';
+import '../common.dart';
+import 'asset_fields.dart';
+
+class AssetList extends ConsumerStatefulWidget {
+  const AssetList({super.key});
+
+  @override
+  ConsumerState<AssetList> createState() => _AssetListState();
+}
+
+class _AssetListState extends ConsumerState<AssetList> {
+  String _query = '';
+
+  Future<void> _add() async {
+    final values = await askFields(context, context.t.addAsset, assetForm(context));
+    if (values == null) return;
+    final workspace = ref.read(sessionProvider).value!.current.id;
+    final id = await ref.read(syncProvider).createAsset(workspace, values);
+    // Sent at once when online, which replaces the temporary id.
+    final problem = await ref.read(sessionProvider.notifier).syncNow();
+    if (!mounted) return;
+    if (problem != null) {
+      context.say(context.t.savedOffline);
+      context.push('/assets/$id');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final assets = ref.watch(assetsProvider).value ?? const [];
+    final waiting = {for (final op in ref.watch(queueProvider).value ?? const []) op.assetId};
+    final needle = _query.toLowerCase();
+    final shown = [
+      for (final row in assets)
+        if (needle.isEmpty || row.data.toLowerCase().contains(needle)) row,
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(context.t.assets)),
+      floatingActionButton: FloatingActionButton.extended(
+          onPressed: _add, icon: const Icon(Icons.add), label: Text(context.t.addAsset)),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: TextField(
+              decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: context.t.search),
+              onChanged: (v) => setState(() => _query = v)),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              final problem = await ref.read(sessionProvider.notifier).syncNow();
+              if (problem != null && context.mounted) context.say(problem);
+            },
+            child: shown.isEmpty
+                ? ListView(children: [
+                    Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(assets.isEmpty ? context.t.noAssets : context.t.noMatch,
+                            textAlign: TextAlign.center)),
+                  ])
+                : ListView.builder(
+                    itemCount: shown.length,
+                    itemBuilder: (context, i) {
+                      final asset = jsonDecode(shown[i].data) as Map<String, dynamic>;
+                      return ListTile(
+                        title: Text(shown[i].name),
+                        subtitle: Text([
+                          [asset['brand'], asset['model']].nonNulls.join(' '),
+                          words(asset['status']),
+                          if (waiting.contains(shown[i].id)) context.t.notSynced,
+                        ].where((s) => s.isNotEmpty).join(' · ')),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push('/assets/${shown[i].id}'),
+                      );
+                    },
+                  ),
+          ),
+        ),
+      ]),
+    );
+  }
+}

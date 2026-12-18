@@ -1,0 +1,5 @@
+package com.assetcare.asset;
+
+public enum AssetStatus {
+    ACTIVE, IN_USE, AVAILABLE, UNDER_MAINTENANCE, UNDER_REPAIR, DAMAGED, LOST, STOLEN, SOLD, TRANSFERRED, DISPOSED
+}
