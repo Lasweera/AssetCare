@@ -15,6 +15,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _code = TextEditingController();
+  bool _needsCode = false;
   String? _error;
   bool _busy = false;
 
@@ -22,6 +24,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _code.dispose();
     super.dispose();
   }
 
@@ -32,9 +35,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
-      await ref.read(sessionProvider.notifier).signIn(_email.text, _password.text);
+      final code = _code.text.trim();
+      await ref.read(sessionProvider.notifier).signIn(_email.text, _password.text, code.isEmpty ? null : code);
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) {
+        setState(() {
+          _error = '$e';
+          _needsCode = _needsCode || '$e'.contains('authenticator code');
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -71,6 +80,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           decoration: InputDecoration(labelText: context.t.password),
                           validator: _required,
                           onFieldSubmitted: (_) => _signIn()),
+                      if (_needsCode)
+                        TextFormField(
+                            controller: _code,
+                            autofillHints: const [AutofillHints.oneTimeCode],
+                            decoration: InputDecoration(labelText: context.t.authenticatorCode),
+                            validator: _required),
                       if (_error != null)
                         Semantics(
                             liveRegion: true,

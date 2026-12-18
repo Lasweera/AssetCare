@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useState } from 'react';
 import { download } from '@/lib/api';
 import { Action, Card, Table, useLoad, words } from '@/lib/ui';
@@ -16,7 +17,7 @@ export default function Reports() {
   const most = Math.max(1, ...(costs.data ?? []).map(c => Number(c.total)));
   return (
     <>
-      <h1>Reports</h1>
+      <h1>{t("Reports")}</h1>
       <Card title="Cost of ownership">
         <label>By{' '}
           <select value={by} onChange={e => setBy(e.target.value)}>
@@ -27,7 +28,7 @@ export default function Reports() {
           'label', 'currency', 'purchase', 'maintenance', 'repair', 'other', 'recoveries', 'total',
           ['Share', r => <div aria-hidden style={{ background: 'var(--teal)', height: 10, width: `${Math.max(2, (Number(r.total) / most) * 160)}px` }} />],
         ]} />
-        <small>Recorded actual amounts. Unfinished repairs are estimates and are not included in totals.</small>
+        <small>{t("Recorded actual amounts. Unfinished repairs are estimates and are not included in totals.")}</small>
       </Card>
       <Card title="Reports">
         <div className="bar">

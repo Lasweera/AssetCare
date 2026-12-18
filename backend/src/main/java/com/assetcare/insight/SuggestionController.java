@@ -31,8 +31,10 @@ class SuggestionController {
     private final AssetAccess assets;
     private final DocumentFiles files;
     private final JdbcClient db;
+    private final TextRecognition recognition;
 
-    SuggestionController(AssetAccess assets, DocumentFiles files, JdbcClient db) {
+    SuggestionController(AssetAccess assets, DocumentFiles files, JdbcClient db, TextRecognition recognition) {
+        this.recognition = recognition;
         this.assets = assets;
         this.files = files;
         this.db = db;
@@ -49,13 +51,21 @@ class SuggestionController {
                 from document d join document_version v on v.document_id = d.id
                 where d.workspace_id = ? and d.id <> ? and d.deleted_at is null and v.sha256 = ?""")
                 .params(workspaceId, documentId, file.sha256()).query(Duplicate.class).list();
-        var text = file.mimeType().equals("application/pdf") ? text(file.content()) : "";
+        var pdf = file.mimeType().equals("application/pdf");
+        var text = pdf ? text(file.content()) : "";
+        var recognised = false;
         if (text.isBlank()) {
-            return new Result(false, null, List.of(), duplicates,
-                    "No text could be read. Photos and scanned pages are not supported.");
+            text = pdf ? recognition.scannedPdf(file.content()) : recognition.image(file.content());
+            recognised = true;
         }
-        return new Result(true, DocumentReader.type(text), DocumentReader.read(text), duplicates,
-                "Check every suggestion against the document before using it.");
+        if (text.isBlank()) {
+            return new Result(false, null, List.of(), duplicates, recognition.available()
+                    ? "No text could be read from this file."
+                    : "No text could be read. Reading photos and scanned pages is not turned on.");
+        }
+        return new Result(true, DocumentReader.type(text), DocumentReader.read(text), duplicates, recognised
+                ? "Read from a picture, so mistakes are likely. Check every suggestion against the document."
+                : "Check every suggestion against the document before using it.");
     }
 
     private static String text(byte[] pdf) {

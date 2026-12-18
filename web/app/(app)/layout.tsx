@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, refresh, signOut } from '@/lib/api';
+import { LanguagePicker, t } from '@/lib/i18n';
 
 export type Workspace = { id: string; name: string; type: string; role: string };
 
@@ -23,6 +24,7 @@ export default function App({ children }: { children: React.ReactNode }) {
   const [all, setAll] = useState<Workspace[]>();
   const [current, setCurrent] = useState<string>();
   const [unread, setUnread] = useState(0);
+  const [admin, setAdmin] = useState(false);
 
   async function load() {
     const list = await api<Workspace[]>('GET', '/workspaces');
@@ -33,6 +35,8 @@ export default function App({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     refresh().then(ok => {
+      // 403 means an administrator who still has to turn on two-step sign-in.
+      if (ok) api('GET', '/admin/overview').then(() => setAdmin(true), e => setAdmin(e.status === 403));
       if (ok) return load();
       // Come back to the emailed link after signing in.
       sessionStorage.setItem('ac-next', location.pathname + location.search + location.hash);
@@ -45,14 +49,14 @@ export default function App({ children }: { children: React.ReactNode }) {
   }, [all, path]);
 
   const ws = all?.find(w => w.id === current);
-  if (!ws || !all) return <p className="narrow">Loading…</p>;
+  if (!ws || !all) return <p className="narrow">{t("Loading…")}</p>;
   return (
     <Context.Provider value={{ ws, base: `/workspaces/${ws.id}`, all, reload: load }}>
       <div className="shell">
         <div className="side">
           <div className="brand">AssetCare</div>
           <label>
-            <span className="hidden">Workspace</span>
+            <span className="hidden">{t("Workspace")}</span>
             <select value={ws.id} onChange={e => {
               localStorage.setItem('ac-ws', e.target.value);
               setCurrent(e.target.value);
@@ -62,13 +66,14 @@ export default function App({ children }: { children: React.ReactNode }) {
             </select>
           </label>
           <nav aria-label="Main">
-            {links.map(([href, text]) => (
+            {(admin ? [...links, ['/admin', 'Administration']] : links).map(([href, text]) => (
               <Link key={href} href={href} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined}>
-                {text}{href === '/notifications' && unread > 0 ? ` (${unread})` : ''}
+                {t(text)}{href === '/notifications' && unread > 0 ? ` (${unread})` : ''}
               </Link>
             ))}
           </nav>
-          <button className="plain" onClick={async () => { await signOut(); router.replace('/login'); }}>Sign out</button>
+          <LanguagePicker />
+          <button className="plain" onClick={async () => { await signOut(); router.replace('/login'); }}>{t("Sign out")}</button>
         </div>
         {/* Remounted per workspace, so nothing from another one stays on screen. */}
         <main key={ws.id}>{children}</main>

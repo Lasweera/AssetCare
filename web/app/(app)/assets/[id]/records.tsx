@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useState } from 'react';
 import { api, blobUrl, download } from '@/lib/api';
 import { Action, Card, Field, Form, Table, conditions, useLoad, words } from '@/lib/ui';
@@ -124,7 +125,7 @@ export function Documents({ path, asset, changed }: Props) {
               {!r.fromPreviousOwner && r.type === 'PHOTO' && asset.photoDocumentId !== r.id && (
                 <Action plain run={() => api('PUT', `${path}/photo`, { documentId: r.id }).then(changed)}>Use as main photo</Action>
               )}
-              {!r.fromPreviousOwner && ['RECEIPT', 'INVOICE', 'WARRANTY'].includes(r.type) && latest(r).mimeType === 'application/pdf' && (
+              {!r.fromPreviousOwner && ['RECEIPT', 'INVOICE', 'WARRANTY', 'PHOTO'].includes(r.type) && (
                 <Action plain run={async () => setSuggested(await api('GET', `${path}/documents/${r.id}/suggestions`))}>Read details</Action>
               )}
               {!r.fromPreviousOwner && (
@@ -225,7 +226,7 @@ export function Money({ path }: Props) {
             { name: 'insuredUntil', type: 'date', value: i?.insuredUntil },
             { name: 'replacementValue', type: 'number', value: i?.replacementValue }, { name: 'currency', value: i?.currency ?? 'LKR' },
           ]} onSubmit={async v => { await api('PUT', `${path}/insurance`, v); insurance.reload(); return 'Saved.'; }} />
-        ) : <p className="muted">Loading…</p>}
+        ) : <p className="muted">{t("Loading…")}</p>}
       </Card>
       <Card title="Repair or replace?">
         <Form submit="Compare" fields={[

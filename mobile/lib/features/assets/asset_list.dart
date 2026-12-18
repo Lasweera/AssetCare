@@ -73,7 +73,7 @@ class _AssetListState extends ConsumerState<AssetList> {
                         title: Text(shown[i].name),
                         subtitle: Text([
                           [asset['brand'], asset['model']].nonNulls.join(' '),
-                          words(asset['status']),
+                          context.value(asset['status']),
                           if (waiting.contains(shown[i].id)) context.t.notSynced,
                         ].where((s) => s.isNotEmpty).join(' · ')),
                         trailing: const Icon(Icons.chevron_right),

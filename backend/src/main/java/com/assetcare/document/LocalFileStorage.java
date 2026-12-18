@@ -6,12 +6,14 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
-/** A directory on this machine. Replace with an S3-compatible store before running two instances. */
+/** A directory on this machine. Set app.s3.endpoint to use an object store instead. */
 @Component
+@ConditionalOnExpression("'${app.s3.endpoint:}'.isBlank()")
 class LocalFileStorage implements FileStorage {
     private final Path root;
 

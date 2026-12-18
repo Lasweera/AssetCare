@@ -75,27 +75,24 @@ have entities.
 
 Needs an account, credentials or an outside party:
 
-- Push notifications (needs Firebase and Apple credentials). SMS is not planned. The phone shows reminders only
-  when the app syncs. In-app and email reminders work.
-- Official recall feeds and cloud-storage integrations. Recalls are
-  checked only against notices a workspace enters.
+- Android push is built but has never delivered: it needs a Firebase project. iOS push needs Apple credentials.
+  SMS is not planned.
+- Official recall feeds and cloud-storage integrations. Recalls are checked only against notices a workspace enters.
 - Verification of service providers and retailers, a provider directory and technician accounts.
-- A platform administration console. Billing and manufacturer or insurer integrations are not planned.
+- Billing and manufacturer or insurer integrations are not planned.
 - Deployment, then a pilot once hosted. A penetration test and legal review.
 
-Not built:
+Not finished or not verified:
 
-- Web: no automated browser or unit tests. Screens are English only.
-- Mobile: covers assets, capture, scanning, reminders, history and the offline queue. Warranties,
-  purchases, assignments, transfers, audits, reports and settings are on the web only. English only.
-  Records waiting to be sent are not listed on the asset they belong to. The local database is not
-  encrypted by the app. No app icon, release signing or store listing.
-- Sinhala and Tamil translations (they need a translator), and PDF fonts for them: the PDF
-  passport prints those scripts as `?`.
-- OCR of photos and scans. Only text inside PDFs is read.
-- Object storage: uploads are on local disk. Move to an S3-compatible store before running a
-  second instance. Uploads are not scanned for malware or encrypted by the application.
-- MFA.
+- Sinhala and Tamil are drafts. Sentences built from values, some help text, server error messages and email are
+  English only.
+- PDFs draw Sinhala and Tamil as outlines, so that text cannot be selected or searched.
+- Text recognition of photos is as good as the picture. Check every suggestion.
+- Browser tests cover sign-up, adding an asset and warranty, language, two-step sign-in and a wrong password only.
+  The web has no unit tests.
+- Mobile: not tried on a real phone. The management screens need a connection. Records waiting to be sent are not
+  listed on the asset they belong to. The local database is not encrypted by the app. No release signing or store listing.
+- Uploads are not encrypted by the application. Scanning is off unless configured.
 - PDF reports list each row as text, not as a table.
 - Public QR pages do not show service history.
 - A previous owner cannot read their own records after a transfer. Export first.

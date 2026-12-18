@@ -49,8 +49,8 @@ export async function api<T = any>(method: string, path: string, body?: unknown)
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
-export async function signIn(email: string, password: string) {
-  const res = await api<{ accessToken: string }>('POST', '/auth/login', { email, password });
+export async function signIn(email: string, password: string, code?: string) {
+  const res = await api<{ accessToken: string }>('POST', '/auth/login', { email, password, code });
   token = res.accessToken;
 }
 

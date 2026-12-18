@@ -52,13 +52,15 @@ class AuthService {
     private final JwtEncoder jwt;
     private final TransactionTemplate transaction;
     private final LoginThrottle throttle;
+    private final Mfa mfa;
     /** Verified against when the email is unknown, so both paths take as long. */
     private final String dummyHash;
 
     AuthService(UserRepository users, SessionRepository sessions, AuthTokenRepository tokens,
             WorkspaceRepository workspaces, WorkspaceMemberRepository members, AuditLogRepository audit,
             MailService mail, PasswordEncoder passwords, JwtEncoder jwt, TransactionTemplate transaction,
-            LoginThrottle throttle) {
+            LoginThrottle throttle, Mfa mfa) {
+        this.mfa = mfa;
         this.users = users;
         this.sessions = sessions;
         this.tokens = tokens;
@@ -107,7 +109,7 @@ class AuthService {
         users.findById(consume(token, TokenPurpose.VERIFY_EMAIL)).orElseThrow().markEmailVerified();
     }
 
-    Issued login(String email, String password, Client client) {
+    Issued login(String email, String password, String code, Client client) {
         throttle.check(email);
         var user = users.findByEmail(email).orElse(null);
         var matches = passwords.matches(password, user == null ? dummyHash : user.getPasswordHash());
@@ -116,8 +118,17 @@ class AuthService {
             audit.save(AuditLog.of("auth.login_failed", user == null ? null : user.getId()).ip(client.ipAddress()));
             throw Errors.unauthorized("Incorrect email or password");
         }
-        throttle.succeeded(email);
         if (!user.isEmailVerified()) throw Errors.unauthorized("Verify your email before signing in");
+        if (mfa.enabled(user.getId())) {
+            // Only someone who has the password learns that a code is needed.
+            if (code == null || code.isBlank()) throw Errors.unauthorized("Enter your authenticator code");
+            if (!mfa.accept(user.getId(), code)) {
+                throttle.failed(email);
+                audit.save(AuditLog.of("auth.mfa_failed", user.getId()).ip(client.ipAddress()));
+                throw Errors.unauthorized("That code is not right");
+            }
+        }
+        throttle.succeeded(email);
 
         var refreshToken = Tokens.random();
         var session = sessions.save(new Session(user.getId(), Tokens.hash(refreshToken),

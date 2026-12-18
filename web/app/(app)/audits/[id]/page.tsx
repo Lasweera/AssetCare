@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { Action, Card, Failed, Form, Table, conditions, useLoad } from '@/lib/ui';
@@ -26,16 +27,16 @@ export default function Audit() {
             { name: 'foundLocationId', label: 'Found at', type: 'select', options: (locations.data ?? []).map(l => [l.id, l.name]) },
             { name: 'condition', type: 'select', options: conditions }, { name: 'note' },
           ]} onSubmit={async v => { await api('POST', `${path}/verify`, v); reload(); return 'Recorded.'; }} />
-          <Action confirm="Complete the audit? Unverified items are reported missing." run={() => api('POST', `${path}/complete`).then(reload)}>Complete audit</Action>
+          <Action confirm="Complete the audit? Unverified items are reported missing." run={() => api('POST', `${path}/complete`).then(reload)}>{t("Complete audit")}</Action>
         </Card>
       )}
       <Card title="Items">
         <Table rows={data.items} empty="No items." columns={['assetName', 'publicCode', 'result', 'discrepancy', 'condition', 'note', 'resolution']}
           actions={r => r.discrepancy && !r.resolution && (
             <>
-              <Action plain run={resolve(r, 'NOTE')}>Add note</Action>
+              <Action plain run={resolve(r, 'NOTE')}>{t("Add note")}</Action>
               <Action plain run={resolve(r, 'MOVE_TO_FOUND')}>Accept new place</Action>
-              <Action plain run={resolve(r, 'MARK_LOST')}>Mark lost</Action>
+              <Action plain run={resolve(r, 'MARK_LOST')}>{t("Mark lost")}</Action>
             </>
           )} />
       </Card>

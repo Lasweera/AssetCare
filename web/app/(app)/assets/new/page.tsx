@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { Card, Form, useLoad } from '@/lib/ui';
@@ -12,7 +13,7 @@ export default function NewAsset() {
   const categories = useLoad(`${base}/categories`);
   return (
     <>
-      <h1>Add asset</h1>
+      <h1>{t("Add asset")}</h1>
       <Card title="Only the name is required. The rest can be added later.">
         <Form submit="Save asset" fields={assetFields(categories.data)} onSubmit={async v => {
           const made = await api('POST', `${base}/assets`, assetBody(v));

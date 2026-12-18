@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useState } from 'react';
 import { api, blobUrl, download } from '@/lib/api';
 import { Action, Card, Field, Form, Table, conditions, shareable, useLoad, words } from '@/lib/ui';
@@ -49,7 +50,7 @@ export function Maintenance({ path }: Props) {
           actions={r => r.active && (
             <>
               <button className="plain" onClick={() => setDoing(r)}>Mark done</button>
-              <Action plain confirm="Record this occurrence as missed?" run={() => api('POST', `${path}/maintenance-plans/${r.id}/miss`).then(reload)}>Missed</Action>
+              <Action plain confirm="Record this occurrence as missed?" run={() => api('POST', `${path}/maintenance-plans/${r.id}/miss`).then(reload)}>{t("Missed")}</Action>
             </>
           )} />
         {doing && <Form key={doing.id} submit={`Complete "${doing.title}"`} fields={work} onSubmit={async v => {
@@ -204,7 +205,7 @@ export function Sharing({ path, changed }: Props) {
         }} />
       )}>
         <Table rows={transfers.data} empty="No transfers." columns={['recipientEmail', 'status', 'share', 'expiresAt']}
-          actions={r => r.status === 'PENDING' && <Action plain run={() => api('POST', `${path}/transfers/${r.id}/cancel`).then(transfers.reload)}>Cancel</Action>} />
+          actions={r => r.status === 'PENDING' && <Action plain run={() => api('POST', `${path}/transfers/${r.id}/cancel`).then(transfers.reload)}>{t("Cancel")}</Action>} />
       </Card>
     </>
   );

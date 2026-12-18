@@ -1,0 +1,371 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Sinhala Sinhalese (`si`).
+class AppLocalizationsSi extends AppLocalizations {
+  AppLocalizationsSi([String locale = 'si']) : super(locale);
+
+  @override
+  String get tagline => 'ඔබේ වත්කම්. ඒවායේ සම්පූර්ණ ඉතිහාසය.';
+
+  @override
+  String get email => 'විද්‍යුත් තැපෑල';
+
+  @override
+  String get password => 'මුරපදය';
+
+  @override
+  String get signIn => 'පිවිසෙන්න';
+
+  @override
+  String get signOut => 'පිටවන්න';
+
+  @override
+  String get registerHint =>
+      'AssetCare වෙබ් අඩවියේ ගිණුමක් සාදා මෙතැනින් පිවිසෙන්න.';
+
+  @override
+  String get required => 'අවශ්‍යයි';
+
+  @override
+  String get authenticatorCode => 'සත්‍යාපන හෝ ප්‍රතිසාධන කේතය';
+
+  @override
+  String get assets => 'වත්කම්';
+
+  @override
+  String get scan => 'ස්කෑන් කරන්න';
+
+  @override
+  String get alerts => 'දැනුම්දීම්';
+
+  @override
+  String get sync => 'සමමුහුර්ත';
+
+  @override
+  String get search => 'නම, වෙළඳ නාමය, අනුක්‍රමික අංකය හෝ කේතය සොයන්න';
+
+  @override
+  String get noAssets =>
+      'තවම වත්කම් නැත. ඉතිහාසයක් තබා ගැනීමට අවශ්‍ය පළමු දේ එක් කරන්න.';
+
+  @override
+  String get noMatch => 'ගැළපෙන කිසිවක් නැත.';
+
+  @override
+  String get addAsset => 'වත්කමක් එක් කරන්න';
+
+  @override
+  String get editAsset => 'වත්කම සංස්කරණය';
+
+  @override
+  String get name => 'නම';
+
+  @override
+  String get brand => 'වෙළඳ නාමය';
+
+  @override
+  String get model => 'මාදිලිය';
+
+  @override
+  String get serialNumber => 'අනුක්‍රමික අංකය';
+
+  @override
+  String get barcode => 'තීරු කේතය';
+
+  @override
+  String get condition => 'තත්ත්වය';
+
+  @override
+  String get status => 'අවස්ථාව';
+
+  @override
+  String get description => 'විස්තරය';
+
+  @override
+  String get save => 'සුරකින්න';
+
+  @override
+  String get cancel => 'අවලංගු කරන්න';
+
+  @override
+  String get savedOffline =>
+      'මෙම දුරකථනයේ සුරැකිණි. සම්බන්ධතාවයක් ඇති විට යවනු ලැබේ.';
+
+  @override
+  String get notSynced => 'තවම යවා නැත';
+
+  @override
+  String get recordMaintenance => 'නඩත්තුවක් සටහන් කරන්න';
+
+  @override
+  String get reportDamage => 'හානියක් වාර්තා කරන්න';
+
+  @override
+  String get inspect => 'පරීක්ෂා කරන්න';
+
+  @override
+  String get addPhoto => 'ඡායාරූපයක් ගන්න';
+
+  @override
+  String get addDocument => 'ලේඛනයක් එක් කරන්න';
+
+  @override
+  String get title => 'මාතෘකාව';
+
+  @override
+  String get workDone => 'කළ දේ';
+
+  @override
+  String get cost => 'පිරිවැය';
+
+  @override
+  String get currency => 'මුදල් වර්ගය';
+
+  @override
+  String get provider => 'සේවා සපයන්නා';
+
+  @override
+  String get issue => 'ඇති දෝෂය කුමක්ද?';
+
+  @override
+  String get observations => 'නිරීක්ෂණ';
+
+  @override
+  String get defects => 'දෝෂ';
+
+  @override
+  String get history => 'ඉතිහාසය';
+
+  @override
+  String get historyOffline => 'ඉතිහාසය බැලීමට සම්බන්ධතාවයක් අවශ්‍යයි.';
+
+  @override
+  String get qrCode => 'QR ලේබලය';
+
+  @override
+  String get needsConnection => 'මේ සඳහා සම්බන්ධතාවයක් අවශ්‍යයි.';
+
+  @override
+  String get enterCode =>
+      'නැතහොත් AssetCare කේතයක්, තීරු කේතයක් හෝ අනුක්‍රමික අංකයක් ටයිප් කරන්න';
+
+  @override
+  String get notFound => 'ඊට ගැළපෙන වත්කමක් මෙහි නැත.';
+
+  @override
+  String get noAlerts => 'සිහිකැඳවීම් නැත.';
+
+  @override
+  String get queueEmpty => 'සියල්ල යවා ඇත.';
+
+  @override
+  String get syncNow => 'දැන් සමමුහුර්ත කරන්න';
+
+  @override
+  String get retry => 'නැවත යවන්න';
+
+  @override
+  String get discard => 'ඉවත දමන්න';
+
+  @override
+  String get conflict =>
+      'වෙනත් තැනකින් වෙනස් කර ඇත. නැවත යැවීමෙන් ඔබේ වෙනස්කම් නව පිටපතට එක් වේ.';
+
+  @override
+  String get workspace => 'වැඩබිම';
+
+  @override
+  String get signOutPending =>
+      'තවම නොයැවූ වෙනස්කම් නැති වේ. එසේ වුවත් පිටවනවාද?';
+
+  @override
+  String get more => 'තවත්';
+
+  @override
+  String get nothingYet => 'තවම මෙහි කිසිවක් නැත.';
+
+  @override
+  String get add => 'එක් කරන්න';
+
+  @override
+  String get type => 'වර්ගය';
+
+  @override
+  String get warranties => 'වගකීම් සහතික';
+
+  @override
+  String get purchases => 'මිලදී ගැනීම්';
+
+  @override
+  String get assignment => 'පැවරුම';
+
+  @override
+  String get transfer => 'හිමිකාරිත්වය මාරු කරන්න';
+
+  @override
+  String get starts => 'ආරම්භය';
+
+  @override
+  String get ends => 'අවසානය';
+
+  @override
+  String get coverage => 'ආවරණය වන දේ';
+
+  @override
+  String get date => 'දිනය';
+
+  @override
+  String get price => 'මිල';
+
+  @override
+  String get vendor => 'වෙළෙන්දා';
+
+  @override
+  String get invoiceNumber => 'ඉන්වොයිසි අංකය';
+
+  @override
+  String get person => 'පුද්ගලයා';
+
+  @override
+  String get team => 'නැතහොත් දෙපාර්තමේන්තුවක්, කණ්ඩායමක් හෝ ව්‍යාපෘතියක්';
+
+  @override
+  String get dueBack => 'ආපසු දිය යුතු දිනය';
+
+  @override
+  String get note => 'සටහන';
+
+  @override
+  String get checkOut => 'නිකුත් කරන්න';
+
+  @override
+  String get checkIn => 'ආපසු ලබා ගන්න';
+
+  @override
+  String get returned => 'ආපසු ලැබුණි';
+
+  @override
+  String get startTransfer => 'මාරු කිරීම අරඹන්න';
+
+  @override
+  String get recipientEmail => 'නව හිමිකරුගේ විද්‍යුත් තැපෑල';
+
+  @override
+  String get historyToPass => 'භාර දෙන ඉතිහාසය (පෞද්ගලික ලේඛන කිසිදා නොයයි)';
+
+  @override
+  String get accept => 'පිළිගන්න';
+
+  @override
+  String get reject => 'ප්‍රතික්ෂේප කරන්න';
+
+  @override
+  String get rejectConfirm => 'මෙය ප්‍රතික්ෂේප කරනවාද?';
+
+  @override
+  String get audits => 'තොග විගණන';
+
+  @override
+  String get startAudit => 'විගණනය අරඹන්න';
+
+  @override
+  String get pending => 'බලාපොරොත්තුවෙන්';
+
+  @override
+  String get discrepancies => 'නොගැළපීම්';
+
+  @override
+  String get verifyItem => 'අයිතමයක් තහවුරු කරන්න';
+
+  @override
+  String get assetCode => 'ලේබලයේ ඇති AssetCare කේතය';
+
+  @override
+  String get completeAudit => 'විගණනය අවසන් කරන්න';
+
+  @override
+  String get completeAuditConfirm =>
+      'විගණනය අවසන් කරනවාද? තහවුරු නොකළ අයිතම අස්ථානගත ලෙස වාර්තා වේ.';
+
+  @override
+  String get resolve => 'විසඳන්න';
+
+  @override
+  String get reports => 'වාර්තා';
+
+  @override
+  String get costs => 'හිමිකාරිත්ව පිරිවැය';
+
+  @override
+  String get members => 'සාමාජිකයින්';
+
+  @override
+  String get invite => 'ආරාධනා කරන්න';
+
+  @override
+  String get role => 'භූමිකාව';
+
+  @override
+  String get signedInDevices => 'පිවිසී ඇති උපාංග';
+
+  @override
+  String get thisDevice => 'මෙම උපාංගය';
+
+  @override
+  String get profile => 'පැතිකඩ';
+
+  @override
+  String get changePassword => 'මුරපදය වෙනස් කරන්න';
+
+  @override
+  String get currentPassword => 'වත්මන් මුරපදය';
+
+  @override
+  String get newPassword => 'නව මුරපදය (අක්ෂර 10ක් හෝ වැඩි)';
+
+  @override
+  String get twoStep => 'පියවර දෙකක පිවිසුම';
+
+  @override
+  String get turnOffTwoStep => 'පියවර දෙකක පිවිසුම අක්‍රිය කරන්න';
+
+  @override
+  String get addToAuthenticator => 'මෙම යතුර ඔබේ සත්‍යාපන යෙදුමේ ටයිප් කරන්න';
+
+  @override
+  String get recoveryCodes => 'ප්‍රතිසාධන කේත. දැන්ම සුරකින්න.';
+
+  @override
+  String get done => 'හරි';
+
+  @override
+  String get saved => 'සුරැකිණි.';
+
+  @override
+  String get timeZone => 'වේලා කලාපය';
+
+  @override
+  String get incomingTransfers => 'ලැබෙන මාරු කිරීම්';
+
+  @override
+  String get purchasesToRegister => 'ලියාපදිංචි කළ යුතු මිලදී ගැනීම්';
+
+  @override
+  String get reminderSettings => 'සිහිකැඳවීම් සැකසුම්';
+
+  @override
+  String get daysAhead => 'දින මෙපමණකට පෙර මට සිහිපත් කරන්න';
+
+  @override
+  String get showInApp => 'යෙදුමේ පෙන්වන්න';
+
+  @override
+  String get sendByEmail => 'විද්‍යුත් තැපෑලෙන් යවන්න';
+
+  @override
+  String get language => 'භාෂාව';
+}

@@ -54,3 +54,6 @@ th { font-size: .8rem; color: var(--muted); }
   main { padding: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* The sidebar is dark, so its small print needs a light colour. */
+.side small { color: #c9d5e8; }

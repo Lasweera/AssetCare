@@ -62,8 +62,9 @@ class Api implements Remote {
 
   Future<bool> get hasSession async => await _storage.read(key: 'refresh') != null;
 
-  Future<void> signIn(String email, String password) async {
-    final reply = await _raw('POST', '/auth/login', jsonEncode({'email': email, 'password': password}));
+  Future<void> signIn(String email, String password, [String? code]) async {
+    final reply =
+        await _raw('POST', '/auth/login', jsonEncode({'email': email, 'password': password, 'code': ?code}));
     if (!reply.ok) throw ApiError(reply.status, reply.message);
     await _keep(reply.data);
   }

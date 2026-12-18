@@ -25,14 +25,25 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
       DATA_KEY: ${DATA_KEY:?}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      # "clamav" with COMPOSE_PROFILES=scan.
+      CLAMAV_HOST: ${CLAMAV_HOST:-}
+      # "http://s3:8333" with COMPOSE_PROFILES=s3, or another provider's address.
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_BUCKET: ${S3_BUCKET:-assetcare}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
       WEB_ORIGIN: ${WEB_ORIGIN:?}
       MAIL_FROM: ${MAIL_FROM:?}
       SMTP_HOST: ${SMTP_HOST:?}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      # /secrets/firebase.json once ops/secrets/firebase.json is in place.
+      FCM_CREDENTIALS: ${FCM_CREDENTIALS:-}
     volumes:
       - uploads:/data/uploads
+      - ./ops/secrets:/secrets:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -51,7 +62,28 @@ services:
       interval: 5s
       retries: 20
 
+  clamav:
+    image: clamav/clamav:stable
+    profiles: [scan]
+    restart: unless-stopped
+    volumes:
+      - clamav-data:/var/lib/clamav
+
+  # Reachable only by the other services.
+  s3:
+    image: chrislusf/seaweedfs:latest
+    profiles: [s3]
+    restart: unless-stopped
+    command: server -s3 -dir=/data
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-}
+    volumes:
+      - s3-data:/data
+
 volumes:
+  clamav-data:
+  s3-data:
   db:
   uploads:
   caddy-data:

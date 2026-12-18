@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api, refresh } from '@/lib/api';
@@ -24,13 +25,13 @@ export default function Scanned() {
   return (
     <main className="narrow">
       <h1>{asset?.name ?? 'AssetCare'}</h1>
-      {error && <p>{error} <a href="/login">Sign in</a></p>}
+      {error && <p>{error} <a href="/login">{t("Sign in")}</a></p>}
       {asset && (
         <section className="card">
           {Object.entries(asset).filter(([, v]) => v !== null && typeof v !== 'object').map(([k, v]) => (
             <p key={k}><b>{words(k.replace(/([A-Z])/g, ' $1'))}:</b> {words(v)}</p>
           ))}
-          <p className="muted">Shown as recorded by the owner. This is not proof of quality or authenticity.</p>
+          <p className="muted">{t("Shown as recorded by the owner. This is not proof of quality or authenticity.")}</p>
         </section>
       )}
     </main>

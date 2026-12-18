@@ -1,10 +1,12 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api, download } from '@/lib/api';
 import { Action, Card, Form, Table, useLoad } from '@/lib/ui';
 import { useWorkspace } from '../layout';
+import { TwoStep } from './two-step';
 
 const roles = ['OWNER', 'ADMIN', 'MANAGER', 'STAFF', 'MEMBER'];
 const topics = ['asset', 'purchase', 'warranty', 'claim', 'document', 'maintenance', 'repair', 'inspection', 'component', 'assignment', 'movement', 'ownership'];
@@ -23,7 +25,7 @@ export default function Settings() {
   const u = me.data;
   return (
     <>
-      <h1>Settings</h1>
+      <h1>{t("Settings")}</h1>
       {u && (
         <Card title={`Profile · ${u.email}`}>
           <Form submit="Save profile" fields={[
@@ -35,12 +37,13 @@ export default function Settings() {
           ]} onSubmit={async v => { await api('POST', '/auth/change-password', v); sessions.reload(); return 'Password changed.'; }} />
         </Card>
       )}
+      <TwoStep />
       <Card title="New workspace" addLabel="Create" add={close => (
         <Form submit="Create workspace" fields={[
           { name: 'name', required: true }, { name: 'type', type: 'select', required: true, options: ['HOUSEHOLD', 'BUSINESS', 'SERVICE_PROVIDER'] },
         ]} onSubmit={async v => { await api('POST', '/workspaces', v); await reload(); close(); }} />
       )}>
-        <p className="muted">Use a household or business workspace to manage things together.</p>
+        <p className="muted">{t("Use a household or business workspace to manage things together.")}</p>
       </Card>
       <Card title={`Members of ${ws.name}`} addLabel="Invite" add={admin ? close => (
         <Form submit="Send invitation" fields={[{ name: 'email', type: 'email', required: true }, { name: 'role', type: 'select', required: true, options: roles }]}
@@ -57,7 +60,7 @@ export default function Settings() {
             </>
           ) : undefined} />
         {admin && <Table rows={invitations.data} empty="No open invitations." columns={['email', 'role', 'status', 'expiresAt']}
-          actions={r => r.status === 'PENDING' && <Action plain run={() => api('DELETE', `/workspaces/${ws.id}/invitations/${r.id}`).then(invitations.reload)}>Cancel</Action>} />}
+          actions={r => r.status === 'PENDING' && <Action plain run={() => api('DELETE', `/workspaces/${ws.id}/invitations/${r.id}`).then(invitations.reload)}>{t("Cancel")}</Action>} />}
       </Card>
       {admin && (
         <>
@@ -80,11 +83,11 @@ export default function Settings() {
       )}
       <Card title="Signed-in devices">
         <Table rows={sessions.data} empty="—" columns={['userAgent', 'ipAddress', 'lastUsedAt', 'current']}
-          actions={r => !r.current && <Action plain run={() => api('DELETE', `/auth/sessions/${r.id}`).then(sessions.reload)}>Sign out</Action>} />
+          actions={r => !r.current && <Action plain run={() => api('DELETE', `/auth/sessions/${r.id}`).then(sessions.reload)}>{t("Sign out")}</Action>} />
       </Card>
       <Card title="Your data">
         <Action plain run={() => download('/users/me/export')}>Export my account data</Action>
-        <p>Closing your account removes your name, email and sign-in. Asset records stay. This cannot be undone.</p>
+        <p>{t("Closing your account removes your name, email and sign-in. Asset records stay. This cannot be undone.")}</p>
         <Form submit="Close my account" fields={[{ name: 'password', type: 'password', required: true }]} onSubmit={async v => {
           if (!window.confirm('Close your account permanently?')) return;
           await api('POST', '/users/me/close', v);

@@ -7,8 +7,9 @@ Your assets. Their complete history.
 | Part | State |
 |---|---|
 | API (Java 25, Spring Boot 4) | Built, stages 1 to 9, with reminders and notifications |
-| Web app (`web/`, Next.js) | Built. Screens checked by hand against a local API; no automated browser tests |
-| Mobile app (`mobile/`, Flutter) | Core field work built. Tried on an Android emulator: sign-in, adding offline, syncing. Camera scan and photo not tried; iOS never built |
+| Web app (`web/`, Next.js) | Built, with browser tests for the main paths |
+| Mobile app (`mobile/`, Flutter) | Field work and management screens built. Tried on an Android emulator, including photo and document upload. Not tried on a real phone; reading a code with the camera not tried; iOS never built |
+| Sinhala and Tamil | Draft translations of web and phone. A native speaker has not checked them |
 | Deployment, pilot, security test, legal review | Not done |
 
 What is missing is listed under [Gaps](docs/architecture.md#gaps).
@@ -77,12 +78,40 @@ The emulator reaches the API at http://10.0.2.2:3000. For another server, add
 `--dart-define=API_URL=https://your.server`. Plain http works in debug builds only.
 After changing `lib/core/db.dart`, run `dart run build_runner build`.
 
+## Optional services
+
+Each is off until configured (names as in `backend/.env`; see `compose.prod.yml` for production).
+
+| Feature | Setting |
+|---|---|
+| Malware scanning of uploads (ClamAV) | `CLAMAV_HOST` |
+| S3-compatible storage instead of a local directory | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` |
+| Reading photos and scans (Tesseract; on in the Docker image) | `OCR_COMMAND`, `OCR_LANGUAGES` |
+| Platform administrators (they must turn on two-step sign-in) | `ADMIN_EMAILS` |
+| Android push notifications | `FCM_CREDENTIALS` and the app build values below |
+
+`docker compose --profile full up -d` starts ClamAV and SeaweedFS for development.
+
+For push, create a free Firebase project, add an Android app with the package `com.assetcare.assetcare`, give the API
+the service account file, and build the app with
+`--dart-define=FCM_PROJECT_ID=... --dart-define=FCM_APP_ID=... --dart-define=FCM_API_KEY=... --dart-define=FCM_SENDER_ID=...`.
+No push message has been delivered to a phone yet.
+
+## Translations
+
+Edit `i18n/translations.txt`, then run `node i18n/build.mjs` and `flutter gen-l10n` in `mobile/`.
+
 ## Test
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-These tests wipe the `assetcare_test` database. Run `flutter test` in `mobile/`, and `npm run build` in `web/` to type-check.
+These tests wipe the `assetcare_test` database. Run `flutter test` in `mobile/`.
+
+Browser tests need the API running (start it with `--app.auth-rate-limit=1000`) and a built web app. In `web/`,
+run `npm run build`, then `npm run e2e`. Set `PW_CHANNEL=msedge` to use an installed Edge instead of downloading Chromium.
+
+The scanner, storage and text recognition test runs with `OPTIONAL_SERVICES=true`; see `OptionalServicesTest`.
 
 See [docs/architecture.md](docs/architecture.md) for design decisions and gaps.

@@ -8,7 +8,7 @@ import 'features/assets/asset_list.dart';
 import 'features/auth/login_screen.dart';
 import 'features/common.dart';
 import 'features/more/alerts_screen.dart';
-import 'features/more/sync_screen.dart';
+import 'features/manage/more_screen.dart';
 import 'features/scan/scan_screen.dart';
 import 'l10n/app_localizations.dart';
 
@@ -18,7 +18,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(routes: [
       // Branches are built only when visited, so the camera starts with the scan tab.
       ShellRoute(
         builder: (context, state, child) {
-          const paths = ['/', '/scan', '/alerts', '/sync'];
+          const paths = ['/', '/scan', '/alerts', '/more'];
           return Scaffold(
             body: child,
             bottomNavigationBar: NavigationBar(
@@ -28,7 +28,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(routes: [
                 NavigationDestination(icon: const Icon(Icons.inventory_2_outlined), label: context.t.assets),
                 NavigationDestination(icon: const Icon(Icons.qr_code_scanner), label: context.t.scan),
                 NavigationDestination(icon: const Icon(Icons.notifications_outlined), label: context.t.alerts),
-                NavigationDestination(icon: const Icon(Icons.sync), label: context.t.sync),
+                NavigationDestination(icon: const Icon(Icons.menu), label: context.t.more),
               ],
             ),
           );
@@ -37,7 +37,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(routes: [
           GoRoute(path: '/', builder: (_, _) => const AssetList()),
           GoRoute(path: '/scan', builder: (_, _) => const ScanScreen()),
           GoRoute(path: '/alerts', builder: (_, _) => const AlertsScreen()),
-          GoRoute(path: '/sync', builder: (_, _) => const SyncScreen()),
+          GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
           GoRoute(path: '/assets/:id', builder: (_, state) => AssetDetail(state.pathParameters['id']!)),
         ],
       ),
@@ -49,6 +49,7 @@ class AssetCareApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
+    final language = ref.watch(languageProvider);
     final theme = ThemeData(
       colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF0F766E), primary: const Color(0xFF13294B), secondary: const Color(0xFF0F766E)),
@@ -61,6 +62,7 @@ class AssetCareApp extends ConsumerWidget {
       return MaterialApp(
         title: 'AssetCare',
         theme: theme,
+        locale: language,
         localizationsDelegates: delegates,
         supportedLocales: locales,
         home: session.isLoading ? const Scaffold(body: Center(child: CircularProgressIndicator())) : const LoginScreen(),
@@ -69,6 +71,7 @@ class AssetCareApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'AssetCare',
       theme: theme,
+      locale: language,
       localizationsDelegates: delegates,
       supportedLocales: locales,
       routerConfig: ref.watch(routerProvider),

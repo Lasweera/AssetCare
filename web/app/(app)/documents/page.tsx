@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import Link from 'next/link';
 import { useState } from 'react';
 import { download } from '@/lib/api';
@@ -13,7 +14,7 @@ export default function Documents() {
   const list = useLoad(`${base}/documents?${query}`);
   return (
     <>
-      <h1>Documents</h1>
+      <h1>{t("Documents")}</h1>
       <Card title="Search">
         <Form submit="Search" fields={[{ name: 'q', label: 'Title or asset name' }, { name: 'type', type: 'select', options: documentTypes }]}
           onSubmit={async v => setQuery(new URLSearchParams(v as Record<string, string>).toString())} />

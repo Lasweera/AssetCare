@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
@@ -41,7 +42,7 @@ export default function Scan() {
 
   return (
     <>
-      <h1>Scan a label</h1>
+      <h1>{t("Scan a label")}</h1>
       <Card title="Camera">
         {note ? <p>{note}</p> : <video ref={video} autoPlay muted playsInline style={{ maxWidth: '100%' }} />}
       </Card>

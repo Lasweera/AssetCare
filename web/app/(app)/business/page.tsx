@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api, blobUrl } from '@/lib/api';
@@ -31,7 +32,7 @@ export default function Business() {
           actions={r => <Action plain run={async () => {
             const issue = window.prompt('What is damaged?');
             if (issue) await api('POST', `${base}/my-assets/${r.assetId}/damage`, { issue });
-          }}>Report damage</Action>} />
+          }}>{t("Report damage")}</Action>} />
       </Card>
       {p !== undefined && (
         <Card title="Organisation profile">
@@ -59,7 +60,7 @@ export default function Business() {
           actions={r => <Action plain confirm={`Remove ${r.name}?`} run={() => api('DELETE', `${base}/departments/${r.id}`).then(departments.reload)}>Remove</Action>} />
       </Card>
       <Card title="People">
-        <p className="muted">Invite people from <Link href="/settings">Settings</Link>.</p>
+        <p className="muted">Invite people from <Link href="/settings">{t("Settings")}</Link>.</p>
         {editing && <Form key={editing.memberId} submit={`Save ${editing.displayName}`} fields={[
           { name: 'jobTitle', value: editing.jobTitle },
           { name: 'departmentId', label: 'Department', type: 'select', value: editing.departmentId, options: named(departments.data) },
@@ -74,7 +75,7 @@ export default function Business() {
           actions={r => r.status === 'PENDING' && (
             <>
               <Action run={() => api('POST', `${base}/movements/${r.id}/decision`, { approved: true }).then(movements.reload)}>Approve</Action>
-              <Action plain run={() => api('POST', `${base}/movements/${r.id}/decision`, { approved: false }).then(movements.reload)}>Reject</Action>
+              <Action plain run={() => api('POST', `${base}/movements/${r.id}/decision`, { approved: false }).then(movements.reload)}>{t("Reject")}</Action>
             </>
           )} />
       </Card>
@@ -94,7 +95,7 @@ export default function Business() {
         ]} onSubmit={async v => { await api('POST', `${base}/handovers`, v); handovers.reload(); close(); }} />
       )}>
         <Table rows={handovers.data} empty="None sent." columns={['name', 'recipientEmail', 'serialNumber', 'status', 'expiresAt']}
-          actions={r => r.status === 'PENDING' && <Action plain run={() => api('POST', `${base}/handovers/${r.id}/cancel`).then(handovers.reload)}>Cancel</Action>} />
+          actions={r => r.status === 'PENDING' && <Action plain run={() => api('POST', `${base}/handovers/${r.id}/cancel`).then(handovers.reload)}>{t("Cancel")}</Action>} />
       </Card>
     </>
   );

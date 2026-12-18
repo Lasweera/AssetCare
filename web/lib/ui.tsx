@@ -2,6 +2,7 @@
 
 import { FormEvent, ReactNode, useCallback, useEffect, useId, useState } from 'react';
 import { api } from './api';
+import { t } from './i18n';
 
 /** Loads a GET path. Pass null to wait. */
 export function useLoad<T = any>(path: string | null) {
@@ -26,11 +27,11 @@ export function useLoad<T = any>(path: string | null) {
 
 export function words(value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'boolean') return t(value ? 'Yes' : 'No');
   if (Array.isArray(value)) return value.map(words).join(', ') || '—';
   const text = String(value);
   if (/^\d{4}-\d\d-\d\dT/.test(text)) return new Date(text).toLocaleString();
-  if (/^[A-Z][A-Z_]+$/.test(text)) return text[0] + text.slice(1).toLowerCase().replaceAll('_', ' ');
+  if (/^[A-Z][A-Z_]+$/.test(text)) return t(text[0] + text.slice(1).toLowerCase().replaceAll('_', ' '));
   return text;
 }
 
@@ -44,7 +45,7 @@ export type Field = {
   hint?: string;
 };
 
-const label = (f: Field) => f.label ?? words(f.name.replace(/([A-Z])/g, ' $1').toLowerCase()).replace(/^./, c => c.toUpperCase());
+const label = (f: Field) => t(f.label ?? f.name.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, c => c.toUpperCase()));
 
 /** Reads a form back into a JSON body: blanks are left out, numbers and dates typed. */
 function collect(fields: Field[], form: HTMLFormElement) {
@@ -121,7 +122,7 @@ export function Form({ fields, submit, onSubmit, children }: {
               <textarea {...common} rows={3} />
             ) : f.type === 'select' ? (
               <select {...common}>
-                <option value="">{f.required ? 'Choose…' : '—'}</option>
+                <option value="">{f.required ? t('Choose…') : '—'}</option>
                 {options.map(([v, text]) => (
                   <option key={v} value={v}>{text}</option>
                 ))}
@@ -131,13 +132,13 @@ export function Form({ fields, submit, onSubmit, children }: {
             ) : (
               <input {...common} type={f.type === 'datetime' ? 'datetime-local' : f.type ?? 'text'} step={f.type === 'number' ? 'any' : undefined} />
             )}
-            {f.hint && <small>{f.hint}</small>}
+            {f.hint && <small>{t(f.hint)}</small>}
           </div>
         );
       })}
       {children}
       <div className="wide actions">
-        <button disabled={busy}>{busy ? 'Working…' : submit}</button>
+        <button disabled={busy}>{t(busy ? 'Working…' : submit)}</button>
         {error && <p role="alert" className="error">{error}</p>}
         {done && <p role="status" className="ok">{done}</p>}
       </div>
@@ -151,16 +152,16 @@ export function Table({ rows, columns, empty, actions }: {
   empty: string;
   actions?: (row: any) => ReactNode;
 }) {
-  if (!rows) return <p className="muted">Loading…</p>;
-  if (!rows.length) return <p className="empty">{empty}</p>;
+  if (!rows) return <p className="muted">{t('Loading…')}</p>;
+  if (!rows.length) return <p className="empty">{t(empty)}</p>;
   const cols = columns.map(c => (typeof c === 'string' ? ([label({ name: c }), (r: any) => words(r[c])] as const) : c));
   return (
     <div className="scroll">
       <table>
         <thead>
           <tr>
-            {cols.map(([title]) => <th key={title} scope="col">{title}</th>)}
-            {actions && <th scope="col"><span className="hidden">Actions</span></th>}
+            {cols.map(([title]) => <th key={title} scope="col">{t(title)}</th>)}
+            {actions && <th scope="col"><span className="hidden">{t('Actions')}</span></th>}
           </tr>
         </thead>
         <tbody>
@@ -190,7 +191,7 @@ export function Action({ children, run, confirm, plain }: {
       className={plain ? 'plain' : ''}
       disabled={busy}
       onClick={async () => {
-        if (confirm && !window.confirm(confirm)) return;
+        if (confirm && !window.confirm(t(confirm))) return;
         setBusy(true);
         try {
           await run();
@@ -201,7 +202,7 @@ export function Action({ children, run, confirm, plain }: {
         }
       }}
     >
-      {children}
+      {typeof children === 'string' ? t(children) : children}
     </button>
   );
 }
@@ -216,10 +217,10 @@ export function Card({ title, children, add, addLabel }: {
   return (
     <section className="card">
       <header>
-        <h2>{title}</h2>
+        <h2>{t(title)}</h2>
         {add && (
           <button type="button" className="plain" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? 'Close' : addLabel ?? 'Add'}
+            {t(open ? 'Close' : addLabel ?? 'Add')}
           </button>
         )}
       </header>

@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import Link from 'next/link';
 import { useLoad, Card, Table, Failed, words } from '@/lib/ui';
 import { useWorkspace } from './layout';
@@ -22,8 +23,8 @@ export default function Home() {
         {stats.map(([name, n]) => <div className="stat" key={name}><b>{n ?? '–'}</b>{name}</div>)}
       </div>
       <div className="bar">
-        <Link className="button" href="/assets/new">Add asset</Link>
-        <Link className="button" href="/scan">Scan a label</Link>
+        <Link className="button" href="/assets/new">{t("Add asset")}</Link>
+        <Link className="button" href="/scan">{t("Scan a label")}</Link>
       </div>
       <Card title="Maintenance and inspections due">
         <Table rows={due.data} empty="Nothing due in the next 30 days."

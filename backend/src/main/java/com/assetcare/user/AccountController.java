@@ -97,7 +97,10 @@ class AccountController {
             throw Errors.conflict("Make someone else an owner first: " + String.join(", ", stranded));
         }
         for (var sql : List.of(
+                "delete from device_token where user_id = ?",
                 "delete from session where user_id = ?",
+                "delete from mfa_recovery_code where user_id = ?",
+                "update users set mfa_enabled = false, mfa_secret = null where id = ?",
                 "delete from auth_token where user_id = ?",
                 "delete from idempotency_key where user_id = ?",
                 "delete from notification where user_id = ?",

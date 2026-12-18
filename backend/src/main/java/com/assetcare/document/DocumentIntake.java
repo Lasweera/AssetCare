@@ -28,9 +28,11 @@ public class DocumentIntake {
     private final FileStorage storage;
     private final Timeline timeline;
     private final TransactionTemplate transaction;
+    private final MalwareScanner scanner;
 
     DocumentIntake(DocumentRepository documents, DocumentVersionRepository versions, FileStorage storage,
-            Timeline timeline, TransactionTemplate transaction) {
+            Timeline timeline, TransactionTemplate transaction, MalwareScanner scanner) {
+        this.scanner = scanner;
         this.documents = documents;
         this.versions = versions;
         this.storage = storage;
@@ -88,7 +90,7 @@ public class DocumentIntake {
         }
     }
 
-    private static Upload read(MultipartFile file) {
+    private Upload read(MultipartFile file) {
         byte[] content;
         try {
             content = file.getBytes();
@@ -97,6 +99,7 @@ public class DocumentIntake {
         }
         var type = FileType.detect(content)
                 .orElseThrow(() -> Errors.badRequest("Only PDF, PNG, JPEG and WebP files are accepted"));
+        scanner.check(content);
         return new Upload(content, type, safeName(file.getOriginalFilename()), sha256(content));
     }
 

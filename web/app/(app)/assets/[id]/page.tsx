@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api, blobUrl } from '@/lib/api';
@@ -25,7 +26,7 @@ export default function Asset() {
     else setPhoto('');
   }, [a?.photoDocumentId, path]);
 
-  if (!a) return <><Failed error={asset.error} />{!asset.error && <p className="muted">Loading…</p>}</>;
+  if (!a) return <><Failed error={asset.error} />{!asset.error && <p className="muted">{t("Loading…")}</p>}</>;
   const props = { path, asset: a, changed: asset.reload };
   return (
     <>
@@ -37,7 +38,7 @@ export default function Asset() {
       </p>
       {photo && <img className="thumb" src={photo} alt={`Photo of ${a.name}`} />}
       <div className="tabs" role="tablist">
-        {tabs.map(t => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}</button>)}
+        {tabs.map(name => <button key={name} role="tab" aria-selected={name === tab} onClick={() => setTab(name)}>{t(name)}</button>)}
       </div>
       {tab === 'Overview' && <Overview {...props} />}
       {tab === 'Timeline' && <Timeline path={path} />}
@@ -69,7 +70,7 @@ function Overview({ path, asset, changed }: { path: string; asset: any; changed:
         }} />
       )}
       {asset.archivedAt ? (
-        <Action plain run={() => api('POST', `${path}/restore`).then(changed)}>Restore</Action>
+        <Action plain run={() => api('POST', `${path}/restore`).then(changed)}>{t("Restore")}</Action>
       ) : (
         <Action plain confirm="Archive this asset? Its history is kept." run={() => api('DELETE', path).then(changed)}>Archive</Action>
       )}

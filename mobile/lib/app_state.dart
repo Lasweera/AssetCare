@@ -1,3 +1,4 @@
+import 'dart:ui' show Locale;
 import 'dart:async';
 import 'dart:convert';
 
@@ -6,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/api.dart';
 import 'core/db.dart';
+import 'core/push.dart';
 import 'core/reminders.dart';
 import 'core/sync.dart';
 
@@ -23,6 +25,8 @@ final dbProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 final apiProvider = Provider<Api>((ref) => Api());
+/// The network as screens use it, so tests can stand in for it.
+final remoteProvider = Provider<Remote>((ref) => ref.watch(apiProvider));
 final syncProvider = Provider<SyncService>((ref) => SyncService(ref.watch(dbProvider), ref.watch(apiProvider)));
 
 final sessionProvider = AsyncNotifierProvider<SessionNotifier, Session?>(SessionNotifier.new);
@@ -42,6 +46,7 @@ class SessionNotifier extends AsyncNotifier<Session?> {
     if (!await _api.hasSession) return null;
     final session = await _load();
     if (session != null) unawaited(Future.microtask(syncNow));
+    if (session != null) unawaited(registerForPush(_api, _db));
     return session;
   }
 
@@ -63,8 +68,8 @@ class SessionNotifier extends AsyncNotifier<Session?> {
     return Session(workspaces, workspaces.firstWhere((w) => w.id == chosen, orElse: () => workspaces.first));
   }
 
-  Future<void> signIn(String email, String password) async {
-    await _api.signIn(email.trim(), password);
+  Future<void> signIn(String email, String password, [String? code]) async {
+    await _api.signIn(email.trim(), password, code);
     // Never show one person's copies to another.
     final user = email.trim().toLowerCase();
     if (await _db.meta('user') != user) {
@@ -73,9 +78,11 @@ class SessionNotifier extends AsyncNotifier<Session?> {
     }
     state = AsyncData(await _load());
     unawaited(syncNow());
+    unawaited(registerForPush(_api, _db));
   }
 
   Future<void> signOut() async {
+    await forgetPush(_api, _db);
     await _api.signOut();
     await _db.wipe();
     state = const AsyncData(null);
@@ -108,3 +115,21 @@ final assetsProvider = StreamProvider.autoDispose<List<CachedAsset>>((ref) {
   return session == null ? Stream.value(const []) : ref.watch(syncProvider).watchAssets(session.current.id);
 });
 final queueProvider = StreamProvider.autoDispose<List<OutboxData>>((ref) => ref.watch(syncProvider).watchQueue());
+
+/// The language chosen in the app; null follows the phone.
+final languageProvider = NotifierProvider<LanguageChoice, Locale?>(LanguageChoice.new);
+
+class LanguageChoice extends Notifier<Locale?> {
+  @override
+  Locale? build() {
+    ref.read(dbProvider).meta('language').then((code) {
+      if (code != null && code.isNotEmpty) state = Locale(code);
+    });
+    return null;
+  }
+
+  Future<void> choose(String code) async {
+    await ref.read(dbProvider).setMeta('language', code);
+    state = code.isEmpty ? null : Locale(code);
+  }
+}

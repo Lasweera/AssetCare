@@ -31,6 +31,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get required => 'Required';
 
   @override
+  String get authenticatorCode => 'Authenticator or recovery code';
+
+  @override
   String get assets => 'Assets';
 
   @override
@@ -177,4 +180,191 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signOutPending =>
       'Changes not yet sent will be lost. Sign out anyway?';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get nothingYet => 'Nothing here yet.';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get warranties => 'Warranties';
+
+  @override
+  String get purchases => 'Purchases';
+
+  @override
+  String get assignment => 'Assignment';
+
+  @override
+  String get transfer => 'Transfer ownership';
+
+  @override
+  String get starts => 'Starts';
+
+  @override
+  String get ends => 'Ends';
+
+  @override
+  String get coverage => 'What is covered';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get vendor => 'Vendor';
+
+  @override
+  String get invoiceNumber => 'Invoice number';
+
+  @override
+  String get person => 'Person';
+
+  @override
+  String get team => 'Or department, team or project';
+
+  @override
+  String get dueBack => 'Due back';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get checkOut => 'Check out';
+
+  @override
+  String get checkIn => 'Check in';
+
+  @override
+  String get returned => 'Returned';
+
+  @override
+  String get startTransfer => 'Start transfer';
+
+  @override
+  String get recipientEmail => 'New owner\'s email';
+
+  @override
+  String get historyToPass => 'History to pass on (private documents never go)';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get rejectConfirm => 'Reject this?';
+
+  @override
+  String get audits => 'Inventory audits';
+
+  @override
+  String get startAudit => 'Start audit';
+
+  @override
+  String get pending => 'Pending';
+
+  @override
+  String get discrepancies => 'Discrepancies';
+
+  @override
+  String get verifyItem => 'Verify an item';
+
+  @override
+  String get assetCode => 'AssetCare code on the label';
+
+  @override
+  String get completeAudit => 'Complete audit';
+
+  @override
+  String get completeAuditConfirm =>
+      'Complete the audit? Unverified items are reported missing.';
+
+  @override
+  String get resolve => 'Resolve';
+
+  @override
+  String get reports => 'Reports';
+
+  @override
+  String get costs => 'Cost of ownership';
+
+  @override
+  String get members => 'Members';
+
+  @override
+  String get invite => 'Invite';
+
+  @override
+  String get role => 'Role';
+
+  @override
+  String get signedInDevices => 'Signed-in devices';
+
+  @override
+  String get thisDevice => 'This device';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPassword => 'New password (10 characters or more)';
+
+  @override
+  String get twoStep => 'Two-step sign-in';
+
+  @override
+  String get turnOffTwoStep => 'Turn off two-step sign-in';
+
+  @override
+  String get addToAuthenticator => 'Type this key into your authenticator app';
+
+  @override
+  String get recoveryCodes => 'Recovery codes. Save them now.';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get saved => 'Saved.';
+
+  @override
+  String get timeZone => 'Time zone';
+
+  @override
+  String get incomingTransfers => 'Incoming transfers';
+
+  @override
+  String get purchasesToRegister => 'Purchases to register';
+
+  @override
+  String get reminderSettings => 'Reminder settings';
+
+  @override
+  String get daysAhead => 'Remind me this many days ahead';
+
+  @override
+  String get showInApp => 'Show in the app';
+
+  @override
+  String get sendByEmail => 'Send by email';
+
+  @override
+  String get language => 'Language';
 }

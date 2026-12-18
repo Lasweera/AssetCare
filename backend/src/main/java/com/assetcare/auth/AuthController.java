@@ -49,7 +49,9 @@ class AuthController {
         }
     }
 
-    record LoginRequest(@NotBlank @Size(max = 254) String email, @NotNull @Size(max = 128) String password) {
+    /** code: from the authenticator app, only for accounts with two-step sign-in. */
+    record LoginRequest(@NotBlank @Size(max = 254) String email, @NotNull @Size(max = 128) String password,
+            @Size(max = 20) String code) {
         LoginRequest { email = normalize(email); }
     }
 
@@ -100,7 +102,7 @@ class AuthController {
 
     @RateLimited @PostMapping("/login")
     ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest body, HttpServletRequest request) {
-        return deliver(auth.login(body.email(), body.password(), client(request)), request);
+        return deliver(auth.login(body.email(), body.password(), body.code(), client(request)), request);
     }
 
     @PostMapping("/refresh")

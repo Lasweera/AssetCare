@@ -32,6 +32,7 @@ import tools.jackson.databind.ObjectMapper;
         "app.jwt-secret=test-only-secret-test-only-secret-1234",
         "app.data-key=test-only-data-key-test-only-data-key-12",
         "app.cookie-secure=true",
+        "app.admin-emails=admin@example.test",
         "app.storage-dir=target/test-uploads",
         "app.rate-limit=100000",
         "app.auth-rate-limit=100000"

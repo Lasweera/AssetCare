@@ -145,8 +145,10 @@ class Notifier {
     private static boolean quiet(Mail message) {
         if (message.quietFrom() == null || message.quietTo() == null) return false;
         int hour = Instant.now().atZone(ZoneId.of(message.timeZone())).getHour();
-        int from = message.quietFrom();
-        int to = message.quietTo();
+        return quietAt(hour, message.quietFrom(), message.quietTo());
+    }
+
+    static boolean quietAt(int hour, int from, int to) {
         // The window may run over midnight, such as 22 to 7.
         return from <= to ? hour >= from && hour < to : hour >= from || hour < to;
     }

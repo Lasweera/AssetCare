@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { Action, Card, Table, useLoad } from '@/lib/ui';
 import { useWorkspace } from '../layout';
@@ -11,14 +12,14 @@ export default function Incoming() {
   const handovers = useLoad(`/handovers`);
   return (
     <>
-      <h1>Incoming</h1>
+      <h1>{t("Incoming")}</h1>
       <p>Anything you accept goes into <b>{ws.name}</b>.</p>
       <Card title="Ownership transfers">
         <Table rows={transfers.data} empty="No transfers waiting." columns={['assetName', 'brand', 'model', 'senderName', 'senderEmail', 'share', 'expiresAt']}
           actions={r => (
             <>
-              <Action run={() => api('POST', `/transfers/${r.id}/accept`, { workspaceId: ws.id }).then(() => { transfers.reload(); reload(); })}>Accept</Action>
-              <Action plain confirm="Reject this transfer?" run={() => api('POST', `/transfers/${r.id}/reject`).then(transfers.reload)}>Reject</Action>
+              <Action run={() => api('POST', `/transfers/${r.id}/accept`, { workspaceId: ws.id }).then(() => { transfers.reload(); reload(); })}>{t("Accept")}</Action>
+              <Action plain confirm="Reject this transfer?" run={() => api('POST', `/transfers/${r.id}/reject`).then(transfers.reload)}>{t("Reject")}</Action>
             </>
           )} />
       </Card>

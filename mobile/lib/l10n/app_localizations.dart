@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_si.dart';
+import 'app_localizations_ta.dart';
 
 // ignore_for_file: type=lint
 
@@ -92,7 +94,11 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('si'),
+    Locale('ta'),
+  ];
 
   /// No description provided for @tagline.
   ///
@@ -135,6 +141,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Required'**
   String get required;
+
+  /// No description provided for @authenticatorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator or recovery code'**
+  String get authenticatorCode;
 
   /// No description provided for @assets.
   ///
@@ -423,6 +435,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Changes not yet sent will be lost. Sign out anyway?'**
   String get signOutPending;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @nothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get nothingYet;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get type;
+
+  /// No description provided for @warranties.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties'**
+  String get warranties;
+
+  /// No description provided for @purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get purchases;
+
+  /// No description provided for @assignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment'**
+  String get assignment;
+
+  /// No description provided for @transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer ownership'**
+  String get transfer;
+
+  /// No description provided for @starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get starts;
+
+  /// No description provided for @ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get ends;
+
+  /// No description provided for @coverage.
+  ///
+  /// In en, this message translates to:
+  /// **'What is covered'**
+  String get coverage;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get price;
+
+  /// No description provided for @vendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor'**
+  String get vendor;
+
+  /// No description provided for @invoiceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice number'**
+  String get invoiceNumber;
+
+  /// No description provided for @person.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get person;
+
+  /// No description provided for @team.
+  ///
+  /// In en, this message translates to:
+  /// **'Or department, team or project'**
+  String get team;
+
+  /// No description provided for @dueBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Due back'**
+  String get dueBack;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @checkOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out'**
+  String get checkOut;
+
+  /// No description provided for @checkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get checkIn;
+
+  /// No description provided for @returned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get returned;
+
+  /// No description provided for @startTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start transfer'**
+  String get startTransfer;
+
+  /// No description provided for @recipientEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'New owner\'s email'**
+  String get recipientEmail;
+
+  /// No description provided for @historyToPass.
+  ///
+  /// In en, this message translates to:
+  /// **'History to pass on (private documents never go)'**
+  String get historyToPass;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @rejectConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this?'**
+  String get rejectConfirm;
+
+  /// No description provided for @audits.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory audits'**
+  String get audits;
+
+  /// No description provided for @startAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Start audit'**
+  String get startAudit;
+
+  /// No description provided for @pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pending;
+
+  /// No description provided for @discrepancies.
+  ///
+  /// In en, this message translates to:
+  /// **'Discrepancies'**
+  String get discrepancies;
+
+  /// No description provided for @verifyItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify an item'**
+  String get verifyItem;
+
+  /// No description provided for @assetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'AssetCare code on the label'**
+  String get assetCode;
+
+  /// No description provided for @completeAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete audit'**
+  String get completeAudit;
+
+  /// No description provided for @completeAuditConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the audit? Unverified items are reported missing.'**
+  String get completeAuditConfirm;
+
+  /// No description provided for @resolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve'**
+  String get resolve;
+
+  /// No description provided for @reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reports;
+
+  /// No description provided for @costs.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of ownership'**
+  String get costs;
+
+  /// No description provided for @members.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get members;
+
+  /// No description provided for @invite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get invite;
+
+  /// No description provided for @role.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get role;
+
+  /// No description provided for @signedInDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed-in devices'**
+  String get signedInDevices;
+
+  /// No description provided for @thisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get thisDevice;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password (10 characters or more)'**
+  String get newPassword;
+
+  /// No description provided for @twoStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-step sign-in'**
+  String get twoStep;
+
+  /// No description provided for @turnOffTwoStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off two-step sign-in'**
+  String get turnOffTwoStep;
+
+  /// No description provided for @addToAuthenticator.
+  ///
+  /// In en, this message translates to:
+  /// **'Type this key into your authenticator app'**
+  String get addToAuthenticator;
+
+  /// No description provided for @recoveryCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery codes. Save them now.'**
+  String get recoveryCodes;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get saved;
+
+  /// No description provided for @timeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get timeZone;
+
+  /// No description provided for @incomingTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming transfers'**
+  String get incomingTransfers;
+
+  /// No description provided for @purchasesToRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases to register'**
+  String get purchasesToRegister;
+
+  /// No description provided for @reminderSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder settings'**
+  String get reminderSettings;
+
+  /// No description provided for @daysAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me this many days ahead'**
+  String get daysAhead;
+
+  /// No description provided for @showInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in the app'**
+  String get showInApp;
+
+  /// No description provided for @sendByEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send by email'**
+  String get sendByEmail;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
 }
 
 class _AppLocalizationsDelegate
@@ -436,7 +820,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+      <String>['en', 'si', 'ta'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -447,6 +831,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'si':
+      return AppLocalizationsSi();
+    case 'ta':
+      return AppLocalizationsTa();
   }
 
   throw FlutterError(

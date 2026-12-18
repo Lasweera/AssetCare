@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import Link from 'next/link';
 import { useState } from 'react';
 import { api, download } from '@/lib/api';
@@ -19,9 +20,9 @@ export default function Assets() {
 
   return (
     <>
-      <h1>Assets</h1>
+      <h1>{t("Assets")}</h1>
       <div className="bar">
-        <Link className="button" href="/assets/new">Add asset</Link>
+        <Link className="button" href="/assets/new">{t("Add asset")}</Link>
         {picked.length > 0 && (
           <Action run={() => download(`${base}/labels`, 'POST', { assetIds: picked })}>Print {picked.length} labels</Action>
         )}

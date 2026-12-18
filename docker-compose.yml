@@ -21,11 +21,28 @@ services:
     image: redis:7-alpine
     ports: ['127.0.0.1:6380:6379']
 
-  # Object storage is added with document uploads: the minio/minio image can no longer be pulled.
+  # Optional: docker compose --profile full up -d
+  clamav:
+    image: clamav/clamav:stable
+    profiles: [full]
+    ports: ['127.0.0.1:3310:3310']
+    volumes:
+      - clamav-data:/var/lib/clamav
+
+  s3:
+    image: chrislusf/seaweedfs:latest
+    profiles: [full]
+    command: server -s3 -dir=/data -s3.config=/etc/s3.json
+    ports: ['127.0.0.1:8333:8333']
+    volumes:
+      - ./infra/s3-dev.json:/etc/s3.json:ro
+      - s3-data:/data
 
   mailpit:
     image: axllent/mailpit:latest
     ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
 
 volumes:
+  clamav-data:
+  s3-data:
   postgres-data:

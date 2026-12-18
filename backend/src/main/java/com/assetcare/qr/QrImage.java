@@ -7,10 +7,10 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
-final class QrImage {
+public final class QrImage {
     private QrImage() {}
 
-    static byte[] png(String content, int size) {
+    public static byte[] png(String content, int size) {
         try (var out = new ByteArrayOutputStream()) {
             var matrix = new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, size, size);
             MatrixToImageWriter.writeToStream(matrix, "PNG", out);

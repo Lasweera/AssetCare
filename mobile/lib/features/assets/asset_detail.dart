@@ -12,6 +12,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../app_state.dart';
 import '../../core/api.dart';
 import '../common.dart';
+import '../manage/asset_records.dart';
+import '../manage/resource_screen.dart';
 import 'asset_fields.dart';
 
 class AssetDetail extends ConsumerWidget {
@@ -113,8 +115,8 @@ class AssetDetail extends ConsumerWidget {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text([asset['brand'], asset['model'], asset['publicCode']].nonNulls.where((s) => s != '').join(' · ')),
         Wrap(spacing: 8, children: [
-          Chip(label: Text(words(asset['status']))),
-          if (asset['condition'] != null) Chip(label: Text(words(asset['condition']))),
+          Chip(label: Text(context.value(asset['status']))),
+          if (asset['condition'] != null) Chip(label: Text(context.value(asset['condition']))),
           if (pending) Chip(avatar: const Icon(Icons.cloud_upload, size: 18), label: Text(t.notSynced)),
         ]),
         if (asset['serialNumber'] != null) Text('${t.serialNumber}: ${asset['serialNumber']}'),
@@ -125,6 +127,16 @@ class AssetDetail extends ConsumerWidget {
             OutlinedButton.icon(onPressed: run, icon: Icon(icon), label: Text(label)),
         ]),
         if (!id.startsWith('local-')) ...[
+          const Divider(height: 32),
+          Wrap(spacing: 8, children: [
+            for (final (label, screen) in [
+              (t.purchases, () => purchasesScreen(context, '/workspaces/$workspace/assets/$id')),
+              (t.warranties, () => warrantiesScreen(context, '/workspaces/$workspace/assets/$id')),
+              (t.assignment, () => assignmentsScreen(context, '/workspaces/$workspace', '/workspaces/$workspace/assets/$id')),
+              (t.transfer, () => transfersScreen(context, '/workspaces/$workspace/assets/$id')),
+            ])
+              ActionChip(label: Text(label), onPressed: () => open(context, screen())),
+          ]),
           const Divider(height: 32),
           _QrLabel(workspace, id),
           const Divider(height: 32),

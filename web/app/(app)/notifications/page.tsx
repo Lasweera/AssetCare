@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { api } from '@/lib/api';
@@ -14,7 +15,7 @@ export default function Notifications() {
   useEffect(() => { api('POST', '/notifications/refresh').then(inbox.reload, () => {}); }, []);
   return (
     <>
-      <h1>Notifications</h1>
+      <h1>{t("Notifications")}</h1>
       <Card title={`${inbox.data?.unread ?? 0} unread`}>
         <Action plain run={() => api('POST', '/notifications/read-all').then(inbox.reload)}>Mark all read</Action>
         <Table rows={inbox.data?.items} empty="Nothing yet. Reminders about warranties, maintenance and documents appear here."
