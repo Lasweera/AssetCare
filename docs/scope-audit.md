@@ -1,0 +1,58 @@
+# Gaps against the blueprint
+
+Checked 2026-12-18. The section numbers are the blueprint's. Only what is missing or partial is listed.
+
+The backend language is Java and Spring Boot by decision, in place of NestJS. Billing (35), manufacturer and insurer
+integrations (24), and SMS (22.2) are cancelled. Hosting, iOS, Google Play and the pilot are deferred.
+
+## Screens (25)
+
+- [x] Phone bottom navigation: Home, Assets, Scan, Activity, Profile (25.4)
+- [x] Phone home screen (25.5); business financials are on the web only (25.6)
+- [x] Web sidebar: Warranties, Service providers, People and Locations; no business pages in a personal workspace (25.4)
+- [x] Web home: greeting, active warranties, attention required, recent assets and activity, quick actions, ownership
+      cost (25.5, 25.6)
+- [ ] Frequently accessed assets and a home screen people can rearrange (25.5, 25.6)
+- [ ] Asset list: image, warranty indicator, sorting, grid view, bulk actions (25.7)
+- [ ] Asset header: purchase date, warranty state, location, QR action (25.8)
+- [ ] Timeline: filter across all pages, who did it, related documents (12, 25.9)
+- [ ] Guided add-asset steps, saved draft, upload progress (25.10, 25.11)
+- [ ] Charts for cost over time and repair trends (16)
+
+## Phone features (10, 11, 17, 31)
+
+- [ ] Maintenance schedules, repair list and statuses, service invitations and service jobs
+- [ ] Components, document list and preview, costs, recalls, insights, locations and movements
+- [x] Workspace switching from the home header
+- [ ] Warranties, schedules and history kept for offline use
+- [ ] Asset list filters and the fuller add form
+
+## Records and workflows
+
+- [ ] Asset type, acquisition method, ownership status; custom fields on screen (5.1)
+- [ ] Business statuses that administrators can set up (5.1)
+- [ ] Own categories and subcategories on screen (5.2)
+- [ ] Sharing selected assets with a household member (20)
+- [ ] Managers limited to their department or location (3.5)
+- [ ] Resale condition report (13.5)
+- [ ] Verifying a service provider's identity and organisation (11.4)
+- [ ] Notifications for a missing warranty document and completed maintenance (9.3, 10.4)
+- [ ] Quiet hours on the phone; push choice per category (22.3)
+- [ ] Choosing photographs to transfer (13.3)
+- [ ] Product lookup when registering, document classification, a switch for automatic reading (23)
+
+## Operations and quality
+
+- [ ] Administration: abuse reports, support requests, platform categories, integrations, notification monitoring (36)
+- [ ] Product usage measures (37)
+- [ ] Phone widget and integration tests, web component tests (33)
+
+## Recommended libraries not used (26)
+
+The web app uses plain React and CSS rather than Tailwind, shadcn/ui, TanStack, React Hook Form, Zod, Recharts and
+Vitest. The phone app does not use Dio, Freezed or json_serializable, and is not split into the four Clean Architecture
+layers. Moving to them changes no behaviour, so it waits for a decision.
+
+## Outside this repository
+
+Figma design (39), official recall feeds (18), social sign-in (4.1, optional), penetration test and legal review (30).

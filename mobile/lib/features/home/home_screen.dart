@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app_state.dart';
+import '../../core/api.dart';
+import '../assets/asset_list.dart';
+import '../common.dart';
+
+/// What the server knows about the current workspace; null when it cannot be reached.
+final homeProvider = FutureProvider.autoDispose<(Map<String, dynamic>, Map<String, dynamic>)?>((ref) async {
+  final workspace = ref.watch(sessionProvider).value?.current.id;
+  if (workspace == null) return null;
+  final api = ref.watch(remoteProvider);
+  try {
+    return (
+      await api.json('GET', '/workspaces/$workspace/home') as Map<String, dynamic>,
+      await api.json('GET', '/workspaces/$workspace/dashboard') as Map<String, dynamic>,
+    );
+  } on Offline {
+    return null;
+  } on ApiError {
+    // Staff see only what is assigned to them, not the workspace figures.
+    return null;
+  }
+});
+
+/// The workspace's name, and the others to switch to.
+class WorkspaceMenu extends ConsumerWidget {
+  const WorkspaceMenu({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider).value!;
+    return PopupMenuButton<Workspace>(
+      tooltip: context.t.workspace,
+      onSelected: ref.read(sessionProvider.notifier).choose,
+      itemBuilder: (_) => [
+        for (final w in session.workspaces)
+          CheckedPopupMenuItem(value: w, checked: w.id == session.current.id, child: Text(w.name)),
+      ],
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(child: Text(session.current.name, overflow: TextOverflow.ellipsis)),
+        const Icon(Icons.arrow_drop_down),
+      ]),
+    );
+  }
+}
+
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
+    final loaded = ref.watch(homeProvider);
+    final home = loaded.value?.$1, dashboard = loaded.value?.$2;
+    final onPhone = ref.watch(assetsProvider).value?.length ?? 0;
+
+    final stats = <(String, Object?)>[
+      (t.totalAssets, dashboard?['totalAssets'] ?? onPhone),
+      (t.maintenanceDue, dashboard?['upcomingMaintenance']),
+      (t.activeWarranties, home?['activeWarranties']),
+      (t.warrantiesEnding, dashboard?['expiringWarranties']),
+    ];
+
+    Widget heading(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium));
+    Widget asset(dynamic item, String subtitle, [IconData? icon]) => ListTile(
+          leading: icon == null ? null : Icon(icon),
+          title: Text(item['assetName'] as String),
+          subtitle: subtitle.isEmpty ? null : Text(subtitle),
+          onTap: () => context.push('/assets/${item['assetId']}'),
+        );
+
+    final attention = <Widget>[
+      if ((dashboard?['expiringWarranties'] ?? 0) > 0)
+        ListTile(leading: const Icon(Icons.shield_outlined), title: Text('${t.warrantiesEnding}: ${dashboard!['expiringWarranties']}')),
+      if ((home?['overdueMaintenance'] ?? 0) > 0)
+        ListTile(leading: const Icon(Icons.warning_amber), title: Text('${t.overdueMaintenance}: ${home!['overdueMaintenance']}')),
+      for (final item in (home?['approvals'] as List?) ?? const [])
+        asset(item, '${t.repairApproval}: ${item['detail']}', Icons.approval),
+      for (final item in (home?['transfers'] as List?) ?? const [])
+        asset(item, '${t.transferWaiting}: ${item['detail']}', Icons.swap_horiz),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: Text(t.home), actions: const [
+        Padding(padding: EdgeInsets.only(right: 8), child: SizedBox(width: 180, child: WorkspaceMenu())),
+      ]),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await ref.read(sessionProvider.notifier).syncNow();
+          ref.invalidate(homeProvider);
+        },
+        child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final (label, count) in stats)
+                Card(
+                  child: SizedBox(
+                    width: 150,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('${count ?? '–'}', style: Theme.of(context).textTheme.headlineSmall),
+                        Text(label),
+                      ]),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              FilledButton.icon(onPressed: () => addAsset(context, ref), icon: const Icon(Icons.add), label: Text(t.addAsset)),
+              OutlinedButton.icon(
+                  onPressed: () => context.go('/scan'), icon: const Icon(Icons.qr_code_scanner), label: Text(t.scan)),
+            ]),
+          ),
+          if (loaded.hasValue && home == null) ListTile(title: Text(t.needsConnection)),
+          if (home != null) ...[
+            heading(t.attention),
+            if (attention.isEmpty) ListTile(title: Text(t.nothingAttention)) else ...attention,
+            heading(t.recentActivity),
+            for (final item in home['activity'] as List) asset(item, item['summary'] as String),
+            heading(t.recentlyAdded),
+            for (final item in home['added'] as List) asset(item, '${item['detail'] ?? ''}'),
+          ],
+        ]),
+      ),
+    );
+  }
+}

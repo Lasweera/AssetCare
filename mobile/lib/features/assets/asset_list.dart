@@ -8,6 +8,20 @@ import '../../app_state.dart';
 import '../common.dart';
 import 'asset_fields.dart';
 
+Future<void> addAsset(BuildContext context, WidgetRef ref) async {
+  final values = await askFields(context, context.t.addAsset, assetForm(context));
+  if (values == null) return;
+  final workspace = ref.read(sessionProvider).value!.current.id;
+  final id = await ref.read(syncProvider).createAsset(workspace, values);
+  // Sent at once when online, which replaces the temporary id.
+  final problem = await ref.read(sessionProvider.notifier).syncNow();
+  if (!context.mounted) return;
+  if (problem != null) {
+    context.say(context.t.savedOffline);
+    context.push('/assets/$id');
+  }
+}
+
 class AssetList extends ConsumerStatefulWidget {
   const AssetList({super.key});
 
@@ -17,20 +31,6 @@ class AssetList extends ConsumerStatefulWidget {
 
 class _AssetListState extends ConsumerState<AssetList> {
   String _query = '';
-
-  Future<void> _add() async {
-    final values = await askFields(context, context.t.addAsset, assetForm(context));
-    if (values == null) return;
-    final workspace = ref.read(sessionProvider).value!.current.id;
-    final id = await ref.read(syncProvider).createAsset(workspace, values);
-    // Sent at once when online, which replaces the temporary id.
-    final problem = await ref.read(sessionProvider.notifier).syncNow();
-    if (!mounted) return;
-    if (problem != null) {
-      context.say(context.t.savedOffline);
-      context.push('/assets/$id');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +44,7 @@ class _AssetListState extends ConsumerState<AssetList> {
     return Scaffold(
       appBar: AppBar(title: Text(context.t.assets)),
       floatingActionButton: FloatingActionButton.extended(
-          onPressed: _add, icon: const Icon(Icons.add), label: Text(context.t.addAsset)),
+          onPressed: () => addAsset(context, ref), icon: const Icon(Icons.add), label: Text(context.t.addAsset)),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.all(12),

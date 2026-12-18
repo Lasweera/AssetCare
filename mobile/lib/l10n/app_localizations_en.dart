@@ -382,4 +382,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushConsent => 'Send notifications through Google';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get activity => 'Activity';
+
+  @override
+  String get accountDetails => 'Account details';
+
+  @override
+  String get totalAssets => 'Total assets';
+
+  @override
+  String get maintenanceDue => 'Maintenance due';
+
+  @override
+  String get activeWarranties => 'Active warranties';
+
+  @override
+  String get warrantiesEnding => 'Warranties ending';
+
+  @override
+  String get attention => 'Attention required';
+
+  @override
+  String get nothingAttention => 'Nothing needs your attention.';
+
+  @override
+  String get recentActivity => 'Recent activity';
+
+  @override
+  String get recentlyAdded => 'Recently added';
+
+  @override
+  String get overdueMaintenance => 'Overdue maintenance';
+
+  @override
+  String get repairApproval => 'Repair waiting for approval';
+
+  @override
+  String get transferWaiting => 'Transfer waiting';
 }

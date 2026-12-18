@@ -122,5 +122,19 @@
   "theme": "Theme",
   "accessibility": "Accessibility",
   "privacy": "Privacy",
-  "pushConsent": "Send notifications through Google"
+  "pushConsent": "Send notifications through Google",
+  "home": "Home",
+  "activity": "Activity",
+  "accountDetails": "Account details",
+  "totalAssets": "Total assets",
+  "maintenanceDue": "Maintenance due",
+  "activeWarranties": "Active warranties",
+  "warrantiesEnding": "Warranties ending",
+  "attention": "Attention required",
+  "nothingAttention": "Nothing needs your attention.",
+  "recentActivity": "Recent activity",
+  "recentlyAdded": "Recently added",
+  "overdueMaintenance": "Overdue maintenance",
+  "repairApproval": "Repair waiting for approval",
+  "transferWaiting": "Transfer waiting"
 }

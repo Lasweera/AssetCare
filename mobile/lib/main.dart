@@ -7,6 +7,7 @@ import 'features/assets/asset_detail.dart';
 import 'features/assets/asset_list.dart';
 import 'features/auth/login_screen.dart';
 import 'features/common.dart';
+import 'features/home/home_screen.dart';
 import 'features/more/alerts_screen.dart';
 import 'features/manage/more_screen.dart';
 import 'features/scan/scan_screen.dart';
@@ -18,26 +19,28 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(routes: [
       // Branches are built only when visited, so the camera starts with the scan tab.
       ShellRoute(
         builder: (context, state, child) {
-          const paths = ['/', '/scan', '/alerts', '/more'];
+          const paths = ['/', '/assets', '/scan', '/activity', '/profile'];
           return Scaffold(
             body: child,
             bottomNavigationBar: NavigationBar(
-              selectedIndex: paths.indexOf(state.uri.path).clamp(0, 3),
+              selectedIndex: paths.indexOf(state.uri.path).clamp(0, 4),
               onDestinationSelected: (i) => context.go(paths[i]),
               destinations: [
+                NavigationDestination(icon: const Icon(Icons.home_outlined), label: context.t.home),
                 NavigationDestination(icon: const Icon(Icons.inventory_2_outlined), label: context.t.assets),
-                NavigationDestination(icon: const Icon(Icons.qr_code_scanner), label: context.t.scan),
-                NavigationDestination(icon: const Icon(Icons.notifications_outlined), label: context.t.alerts),
-                NavigationDestination(icon: const Icon(Icons.menu), label: context.t.more),
+                NavigationDestination(icon: const Icon(Icons.qr_code_scanner, size: 34), label: context.t.scan),
+                NavigationDestination(icon: const Icon(Icons.notifications_outlined), label: context.t.activity),
+                NavigationDestination(icon: const Icon(Icons.person_outline), label: context.t.profile),
               ],
             ),
           );
         },
         routes: [
-          GoRoute(path: '/', builder: (_, _) => const AssetList()),
+          GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+          GoRoute(path: '/assets', builder: (_, _) => const AssetList()),
           GoRoute(path: '/scan', builder: (_, _) => const ScanScreen()),
-          GoRoute(path: '/alerts', builder: (_, _) => const AlertsScreen()),
-          GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
+          GoRoute(path: '/activity', builder: (_, _) => const AlertsScreen()),
+          GoRoute(path: '/profile', builder: (_, _) => const MoreScreen()),
           GoRoute(path: '/assets/:id', builder: (_, state) => AssetDetail(state.pathParameters['id']!)),
         ],
       ),

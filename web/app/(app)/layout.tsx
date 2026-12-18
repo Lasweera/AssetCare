@@ -12,11 +12,15 @@ export type Workspace = { id: string; name: string; type: string; role: string }
 const Context = createContext<{ ws: Workspace; base: string; all: Workspace[]; reload: () => Promise<void> }>(null!);
 export const useWorkspace = () => useContext(Context);
 
-const links = [
-  ['/', 'Home'], ['/assets', 'Assets'], ['/maintenance', 'Maintenance'], ['/repairs', 'Repairs'],
-  ['/documents', 'Documents'], ['/business', 'Business'], ['/reports', 'Reports'], ['/recalls', 'Recalls'],
-  ['/transfers', 'Incoming'], ['/service-jobs', 'Service jobs'], ['/scan', 'Scan'],
+// The third entry says in which kinds of workspace a page belongs; without it, in all of them.
+const shared = ['HOUSEHOLD', 'BUSINESS', 'SERVICE_PROVIDER'];
+const links: [string, string, string[]?][] = [
+  ['/', 'Overview'], ['/assets', 'Assets'], ['/maintenance', 'Maintenance'], ['/repairs', 'Repairs'],
+  ['/warranties', 'Warranties'], ['/documents', 'Documents'], ['/providers', 'Service providers'],
+  ['/people', 'People', shared], ['/locations', 'Locations', shared], ['/reports', 'Reports'],
   ['/notifications', 'Notifications'], ['/settings', 'Settings'],
+  ['/business', 'Operations', shared], ['/recalls', 'Recalls'], ['/transfers', 'Incoming'],
+  ['/service-jobs', 'Service jobs'], ['/scan', 'Scan'],
 ];
 
 export default function App({ children }: { children: React.ReactNode }) {
@@ -71,9 +75,9 @@ export default function App({ children }: { children: React.ReactNode }) {
             </select>
           </label>
           <nav aria-label="Main">
-            {(admin ? [...links, ['/admin', 'Administration']] : links).map(([href, text]) => (
-              <Link key={href} href={href} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined}>
-                {t(text)}{href === '/notifications' && unread > 0 ? ` (${unread})` : ''}
+            {[...links.filter(([, , only]) => !only || only.includes(ws.type)), ...(admin ? [['/admin', 'Administration']] : [])].map(([href, text]) => (
+              <Link key={href as string} href={href as string} aria-current={(href === '/' ? path === '/' : path.startsWith(href as string)) ? 'page' : undefined}>
+                {t(text as string)}{href === '/notifications' && unread > 0 ? ` (${unread})` : ''}
               </Link>
             ))}
           </nav>

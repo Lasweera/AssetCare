@@ -21,6 +21,12 @@ export default function Asset() {
   const [photo, setPhoto] = useState('');
   const a = asset.data;
 
+  // Links from the home screen and lists open a particular tab.
+  useEffect(() => {
+    const wanted = new URLSearchParams(location.search).get('tab');
+    if (wanted && tabs.includes(wanted)) setTab(wanted);
+  }, [id]);
+
   useEffect(() => {
     if (a?.photoDocumentId) blobUrl(`${path}/documents/${a.photoDocumentId}/download`).then(setPhoto, () => setPhoto(''));
     else setPhoto('');

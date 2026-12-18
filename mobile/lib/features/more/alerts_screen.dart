@@ -35,7 +35,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(context.t.alerts)),
+        appBar: AppBar(title: Text(context.t.activity)),
         body: RefreshIndicator(
           onRefresh: () async => _reload(),
           child: FutureBuilder(

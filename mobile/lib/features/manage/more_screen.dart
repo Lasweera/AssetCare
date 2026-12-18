@@ -22,7 +22,7 @@ class MoreScreen extends ConsumerWidget {
     Future<void> profile() => attempt(context, () async {
           final me = await api.json('GET', '/users/me');
           if (!context.mounted) return;
-          final values = await askFields(context, t.profile, [
+          final values = await askFields(context, t.accountDetails, [
             Field('displayName', t.name, value: me['displayName'] as String?, required: true),
             Field('currency', t.currency, value: me['currency'] as String?),
             Field('timeZone', t.timeZone, value: me['timeZone'] as String?),
@@ -119,7 +119,7 @@ class MoreScreen extends ConsumerWidget {
       (Icons.fact_check, t.audits, () => open(context, auditsScreen(context, base))),
       (Icons.bar_chart, t.reports, () => open(context, reportsScreen(context, base))),
       (Icons.group, t.members, () => open(context, membersScreen(context, workspace.id))),
-      (Icons.person, t.profile, profile),
+      (Icons.person, t.accountDetails, profile),
       (Icons.password, t.changePassword, password),
       (Icons.security, t.twoStep, () => attempt(context, () => setUpTwoStep(context, api))),
       (Icons.notifications_active, t.reminderSettings, reminders),
@@ -130,7 +130,7 @@ class MoreScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(t.more), bottom: PreferredSize(preferredSize: const Size.fromHeight(20), child: Text(workspace.name))),
+      appBar: AppBar(title: Text(t.profile), bottom: PreferredSize(preferredSize: const Size.fromHeight(20), child: Text(workspace.name))),
       body: ListView(children: [
         for (final (icon, label, run) in entries)
           ListTile(leading: Icon(icon), title: Text(label), trailing: const Icon(Icons.chevron_right), onTap: run),

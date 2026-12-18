@@ -386,4 +386,46 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get pushConsent => 'Google வழியாக அறிவிப்புகளை அனுப்பு';
+
+  @override
+  String get home => 'முகப்பு';
+
+  @override
+  String get activity => 'செயல்பாடு';
+
+  @override
+  String get accountDetails => 'கணக்கு விவரங்கள்';
+
+  @override
+  String get totalAssets => 'மொத்த சொத்துக்கள்';
+
+  @override
+  String get maintenanceDue => 'பராமரிப்பு செய்ய வேண்டும்';
+
+  @override
+  String get activeWarranties => 'செயலில் உள்ள உத்தரவாதங்கள்';
+
+  @override
+  String get warrantiesEnding => 'முடியும் உத்தரவாதங்கள்';
+
+  @override
+  String get attention => 'கவனம் தேவை';
+
+  @override
+  String get nothingAttention => 'உங்கள் கவனம் தேவைப்படுவது எதுவும் இல்லை.';
+
+  @override
+  String get recentActivity => 'சமீபத்திய செயல்பாடு';
+
+  @override
+  String get recentlyAdded => 'சமீபத்தில் சேர்த்தவை';
+
+  @override
+  String get overdueMaintenance => 'காலம் தாழ்ந்த பராமரிப்புகள்';
+
+  @override
+  String get repairApproval => 'ஒப்புதலுக்குக் காத்திருக்கும் பழுதுபார்ப்பு';
+
+  @override
+  String get transferWaiting => 'காத்திருக்கும் உரிமை மாற்றம்';
 }

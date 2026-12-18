@@ -837,6 +837,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send notifications through Google'**
   String get pushConsent;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activity;
+
+  /// No description provided for @accountDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Account details'**
+  String get accountDetails;
+
+  /// No description provided for @totalAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Total assets'**
+  String get totalAssets;
+
+  /// No description provided for @maintenanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance due'**
+  String get maintenanceDue;
+
+  /// No description provided for @activeWarranties.
+  ///
+  /// In en, this message translates to:
+  /// **'Active warranties'**
+  String get activeWarranties;
+
+  /// No description provided for @warrantiesEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties ending'**
+  String get warrantiesEnding;
+
+  /// No description provided for @attention.
+  ///
+  /// In en, this message translates to:
+  /// **'Attention required'**
+  String get attention;
+
+  /// No description provided for @nothingAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs your attention.'**
+  String get nothingAttention;
+
+  /// No description provided for @recentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
+  String get recentActivity;
+
+  /// No description provided for @recentlyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get recentlyAdded;
+
+  /// No description provided for @overdueMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue maintenance'**
+  String get overdueMaintenance;
+
+  /// No description provided for @repairApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair waiting for approval'**
+  String get repairApproval;
+
+  /// No description provided for @transferWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer waiting'**
+  String get transferWaiting;
 }
 
 class _AppLocalizationsDelegate

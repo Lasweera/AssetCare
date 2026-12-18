@@ -383,4 +383,46 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get pushConsent => 'Google හරහා දැනුම්දීම් යවන්න';
+
+  @override
+  String get home => 'මුල් පිටුව';
+
+  @override
+  String get activity => 'ක්‍රියාකාරකම්';
+
+  @override
+  String get accountDetails => 'ගිණුම් විස්තර';
+
+  @override
+  String get totalAssets => 'මුළු වත්කම්';
+
+  @override
+  String get maintenanceDue => 'නඩත්තු නියමිතයි';
+
+  @override
+  String get activeWarranties => 'වලංගු වගකීම්';
+
+  @override
+  String get warrantiesEnding => 'අවසන් වන වගකීම්';
+
+  @override
+  String get attention => 'අවධානය අවශ්‍යයි';
+
+  @override
+  String get nothingAttention => 'ඔබේ අවධානය අවශ්‍ය කිසිවක් නැත.';
+
+  @override
+  String get recentActivity => 'මෑත ක්‍රියාකාරකම්';
+
+  @override
+  String get recentlyAdded => 'මෑතකදී එක් කළ';
+
+  @override
+  String get overdueMaintenance => 'කල් ඉකුත් වූ නඩත්තු';
+
+  @override
+  String get repairApproval => 'අනුමැතිය බලාපොරොත්තු වන අලුත්වැඩියාව';
+
+  @override
+  String get transferWaiting => 'බලාපොරොත්තුවෙන් පවතින පැවරීම';
 }
