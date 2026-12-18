@@ -3,9 +3,10 @@
 import { t } from '@/lib/i18n';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { api, blobUrl } from '@/lib/api';
+import { api, blobUrl, downloadLink } from '@/lib/api';
 import { Action, Card, Failed, Form, Table, useLoad, words } from '@/lib/ui';
 import { useWorkspace } from '../../layout';
+import { Badge, warrantyState } from '../badges';
 import { assetBody, assetFields } from '../fields';
 import { Components, Documents, Inspections, Money, Purchases, Warranties } from './records';
 import { Custody, Maintenance, Repairs, Sharing, Passport } from './work';
@@ -14,8 +15,11 @@ const tabs = ['Overview', 'Timeline', 'Documents', 'Purchase', 'Warranty', 'Main
 
 export default function Asset() {
   const { id } = useParams<{ id: string }>();
-  const { base } = useWorkspace();
+  const { base, ws } = useWorkspace();
   const path = `${base}/assets/${id}`;
+  const purchases = useLoad<any[]>(`${path}/purchases`);
+  const warranties = useLoad<any[]>(`${path}/warranties`);
+  const locations = useLoad<any[]>(`${base}/locations`);
   const asset = useLoad(path);
   const [tab, setTab] = useState('Overview');
   const [photo, setPhoto] = useState('');
@@ -43,6 +47,14 @@ export default function Asset() {
         {a.archivedAt && ' · Archived'}
       </p>
       {photo && <img className="thumb" src={photo} alt={`Photo of ${a.name}`} />}
+      <dl className="summary">
+        <div><dt>{t('Purchase date')}</dt><dd>{words(purchases.data?.map(p => p.purchasedOn).filter(Boolean).sort()[0])}</dd></div>
+        <div><dt>{t('Owner')}</dt><dd>{ws.name}</dd></div>
+        <div><dt>{t('Location')}</dt><dd>{words(locations.data?.find(l => l.id === a.locationId)?.name)}</dd></div>
+        <div><dt>{t('Condition')}</dt><dd>{words(a.conditionLabel ?? a.condition)}</dd></div>
+        <div><dt>{t('Warranty')}</dt><dd><Badge state={warrantyState(warranties.data?.map(w => ({ ...w, assetId: a.id })), a.id)} /></dd></div>
+        <div><dt>{t('QR code')}</dt><dd><button className="plain" onClick={() => setTab('Sharing')}>{t('Show or print')}</button></dd></div>
+      </dl>
       <div className="tabs" role="tablist">
         {tabs.map(name => <button key={name} role="tab" aria-selected={name === tab} onClick={() => setTab(name)}>{t(name)}</button>)}
       </div>
@@ -87,24 +99,31 @@ function Overview({ path, asset, changed }: { path: string; asset: any; changed:
 function Timeline({ path }: { path: string }) {
   const [page, setPage] = useState(0);
   const [kind, setKind] = useState('');
-  const { data } = useLoad(`${path}/timeline?page=${page}`);
-  const kinds = [...new Set<string>((data?.items ?? []).map((e: any) => e.type.split('.')[0]))];
+  const { data } = useLoad(`${path}/timeline?page=${page}&kind=${kind}`);
+  const documents = useLoad<any[]>(`${path}/documents`);
+  const kinds = ['asset', 'purchase', 'document', 'warranty', 'claim', 'maintenance', 'repair', 'inspection', 'component', 'ownership', 'assignment', 'movement'];
+  const related = (e: any) => (documents.data ?? []).filter(d => e.recordId && (d.id === e.recordId || d.recordId === e.recordId));
   return (
     <Card title="History">
       <div className="bar">
-        <label>Show{' '}
-          <select value={kind} onChange={e => setKind(e.target.value)}>
-            <option value="">Everything</option>
+        <label>{t('Show')}{' '}
+          <select value={kind} onChange={e => { setKind(e.target.value); setPage(0); }}>
+            <option value="">{t('Everything')}</option>
             {kinds.map(k => <option key={k} value={k}>{words(k.toUpperCase())}</option>)}
           </select>
         </label>
       </div>
-      <Table rows={data?.items.filter((e: any) => !kind || e.type.startsWith(kind + '.'))} empty="No history yet."
-        columns={[['When', r => words(r.occurredAt)], ['What happened', r => r.summary], 'verification', 'source']} />
+      <Table rows={data?.items} empty="No history yet." columns={[
+        ['When', r => words(r.occurredAt)], ['What happened', r => r.summary],
+        ['Who', r => r.actorName ?? (r.source === 'PROVIDER' ? t('Service provider') : '—')], 'verification',
+        ['Related documents', r => related(r).map(d => (
+          <Action key={d.id} plain run={() => downloadLink(`${path}/documents/${d.id}/link`)}>{d.title}</Action>
+        ))],
+      ]} />
       {data && data.total > data.size && (
         <div className="bar">
           <button className="plain" disabled={!page} onClick={() => setPage(page - 1)}>{t("Newer")}</button>
-          <button className="plain" disabled={(page + 1) * data.size >= data.total} onClick={() => setPage(page + 1)}>Older</button>
+          <button className="plain" disabled={(page + 1) * data.size >= data.total} onClick={() => setPage(page + 1)}>{t("Older")}</button>
         </div>
       )}
     </Card>

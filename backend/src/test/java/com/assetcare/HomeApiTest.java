@@ -33,6 +33,10 @@ class HomeApiTest extends ApiTestSupport {
         assertThat(call("GET", base + "/service-providers", owner, null).body().get(0).get("email").asString())
                 .isEqualTo("fixer@example.test");
 
+        var repairs = call("GET", path + "/timeline?kind=repair", owner, null).body().get("items");
+        assertThat(repairs).isNotEmpty().allSatisfy(e -> assertThat(e.get("type").asString()).startsWith("repair."));
+        assertThat(repairs.get(0).get("actorName").asString()).isNotBlank();
+
         var other = signUp("nosy@example.test").access();
         for (var endpoint : new String[] {"/home", "/warranties", "/service-providers"}) {
             assertThat(call("GET", base + endpoint, other, null).status()).isEqualTo(404);

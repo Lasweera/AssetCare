@@ -59,6 +59,27 @@ export async function signOut() {
   token = null;
 }
 
+/** An upload that reports how far it has got, which fetch cannot do. */
+export async function upload<T = any>(path: string, body: FormData, progress: (percent: number) => void): Promise<T> {
+  // A light request first, so an expired token is renewed before the file is sent.
+  await request('GET', '/users/me');
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/api/v1${path}`);
+    xhr.setRequestHeader('X-Client', 'web');
+    xhr.setRequestHeader('Accept-Language', document.documentElement.lang || 'en');
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.upload.onprogress = e => e.lengthComputable && progress(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      const data = xhr.responseText ? JSON.parse(xhr.responseText) : undefined;
+      if (xhr.status < 300) resolve(data);
+      else reject(new ApiError(xhr.status, data?.detail ?? data?.message ?? `Request failed (${xhr.status})`));
+    };
+    xhr.onerror = () => reject(new ApiError(0, 'The upload did not finish'));
+    xhr.send(body);
+  });
+}
+
 /** Files need the token too, so they are fetched and then handed to the browser. */
 export async function download(path: string, method = 'GET', body?: unknown) {
   const res = await request(method, path, body);

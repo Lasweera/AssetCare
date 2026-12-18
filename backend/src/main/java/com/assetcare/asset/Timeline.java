@@ -42,6 +42,11 @@ public class Timeline {
 
     /** Newest first. The caller must already have checked access to the asset. */
     public Page<AssetEvent> visible(Asset asset, int page, int size) {
+        return visible(asset, "", page, size);
+    }
+
+    /** Only the entries whose type starts with the prefix, such as "repair."; empty for all of them. */
+    public Page<AssetEvent> visible(Asset asset, String prefix, int page, int size) {
         var id = asset.getId();
         var workspace = asset.getWorkspaceId();
         return events.findVisible(id, workspace, MILESTONES,
@@ -51,6 +56,6 @@ public class Timeline {
                 visibility.sources(id, workspace, RecordCategory.MAINTENANCE),
                 visibility.sources(id, workspace, RecordCategory.INSPECTION),
                 visibility.sources(id, workspace, RecordCategory.COMPONENT),
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "occurredAt", "createdAt")));
+                prefix, PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "occurredAt", "createdAt")));
     }
 }

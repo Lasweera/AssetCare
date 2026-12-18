@@ -2,21 +2,40 @@
 
 import { t } from '@/lib/i18n';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, download } from '@/lib/api';
 import { Action, Card, Failed, Form, Table, conditions, statuses, useLoad, words } from '@/lib/ui';
 import { useWorkspace } from '../layout';
+import { Badge, Photo, warrantyState } from './badges';
 
 export default function Assets() {
   const { base } = useWorkspace();
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
-  const list = useLoad(`${base}/assets?${query}&page=${page}`);
+  const [sort, setSort] = useState('created');
+  const [grid, setGrid] = useState(false);
+  const list = useLoad(`${base}/assets?${query}&page=${page}&sort=${sort}`);
+  const warranties = useLoad<any[]>(`${base}/warranties`);
+  useEffect(() => setGrid(localStorage.getItem('ac-grid') === '1'), []);
   const categories = useLoad(`${base}/categories`);
   const locations = useLoad(`${base}/locations`);
   const saved = useLoad(`${base}/saved-filters`);
   const current = new URLSearchParams(query);
+  const items: any[] | undefined = list.data?.items;
+  const category = (r: any) => words(categories.data?.find((c: any) => c.id === r.categoryId)?.name);
+  const place = (r: any) => words(locations.data?.find((l: any) => l.id === r.locationId)?.name);
+  const pick = (r: any) => (
+    <input type="checkbox" aria-label={`Select ${r.name}`} checked={picked.includes(r.id)}
+      onChange={e => setPicked(e.target.checked ? [...picked, r.id] : picked.filter(i => i !== r.id))} />
+  );
+
+  /** One request each, so a failure names the item and leaves the rest as they were. */
+  async function onEach(change: (asset: any) => Promise<unknown>) {
+    for (const id of picked) await change(await api('GET', `${base}/assets/${id}`));
+    setPicked([]);
+    list.reload();
+  }
 
   return (
     <>
@@ -29,7 +48,33 @@ export default function Assets() {
         {picked.length > 0 && (
           <Action plain run={() => download(`${base}/recovery-pack`, 'POST', { assetIds: picked })}>Recovery pack</Action>
         )}
+        {picked.length > 0 && (
+          <Action plain confirm="Archive the selected assets? Their history is kept."
+            run={() => onEach(a => api('DELETE', `${base}/assets/${a.id}`))}>Archive selected</Action>
+        )}
+        {picked.length > 0 && (
+          <label>{t('Set status')}{' '}
+            <select value="" onChange={e => {
+              const status = e.target.value;
+              onEach(a => api('PUT', `${base}/assets/${a.id}`, { ...a, status })).catch(x => window.alert(x.message));
+            }}>
+              <option value="">—</option>
+              {statuses.map(v => <option key={v} value={v}>{words(v)}</option>)}
+            </select>
+          </label>
+        )}
         <Action plain run={() => download(`${base}/reports/register?format=csv`)}>Export CSV</Action>
+        <label>{t('Sort by')}{' '}
+          <select value={sort} onChange={e => { setSort(e.target.value); setPage(0); }}>
+            <option value="created">{t('Newest')}</option>
+            <option value="updated">{t('Recently updated')}</option>
+            <option value="name">{t('Name')}</option>
+          </select>
+        </label>
+        <button className="plain" aria-pressed={grid} onClick={() => {
+          localStorage.setItem('ac-grid', grid ? '0' : '1');
+          setGrid(!grid);
+        }}>{t(grid ? 'Show as list' : 'Show as grid')}</button>
         {(saved.data ?? []).map((f: any) => (
           <button key={f.id} className="plain" onClick={() => { setQuery(f.query); setPage(0); }}>{f.name}</button>
         ))}
@@ -61,17 +106,30 @@ export default function Assets() {
         </Form>
       </Card>
       <Failed error={list.error} />
-      <Table rows={list.data?.items} empty="No assets here. Add one to start its history." columns={[
-        ['Select', r => (
-          <input type="checkbox" aria-label={`Select ${r.name}`} checked={picked.includes(r.id)}
-            onChange={e => setPicked(e.target.checked ? [...picked, r.id] : picked.filter(i => i !== r.id))} />
-        )],
-        ['Name', r => <Link href={`/assets/${r.id}`}>{r.name}</Link>],
-        ['Brand and model', r => [r.brand, r.model].filter(Boolean).join(' ') || '—'],
-        ['Category', r => words(categories.data?.find((c: any) => c.id === r.categoryId)?.name)],
-        'status', 'condition',
-        ['Location', r => words(locations.data?.find((l: any) => l.id === r.locationId)?.name)],
-      ]} />
+      {grid && items?.length ? (
+        <div className="grid">
+          {items.map(r => (
+            <div className="tile" key={r.id}>
+              <Photo path={`${base}/assets/${r.id}`} documentId={r.photoDocumentId} name={r.name} />
+              <div>{pick(r)} <Link href={`/assets/${r.id}`}>{r.name}</Link></div>
+              <small>{[r.brand, r.model].filter(Boolean).join(' ') || '—'} · {category(r)}</small>
+              <small>{words(r.status)} · {words(r.condition)} · {place(r)}</small>
+              <div><Badge state={warrantyState(warranties.data, r.id)} /></div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Table rows={items} empty="No assets here. Add one to start its history." columns={[
+          ['Select', pick],
+          ['Image', r => <Photo small path={`${base}/assets/${r.id}`} documentId={r.photoDocumentId} name={r.name} />],
+          ['Name', r => <Link href={`/assets/${r.id}`}>{r.name}</Link>],
+          ['Brand and model', r => [r.brand, r.model].filter(Boolean).join(' ') || '—'],
+          ['Category', category],
+          'status', 'condition',
+          ['Warranty', r => <Badge state={warrantyState(warranties.data, r.id)} />],
+          ['Location', place],
+        ]} />
+      )}
       {list.data && list.data.total > list.data.size && (
         <div className="bar">
           <button className="plain" disabled={!page} onClick={() => setPage(page - 1)}>{t("Previous")}</button>

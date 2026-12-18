@@ -13,11 +13,11 @@ integrations (24), and SMS (22.2) are cancelled. Hosting, iOS, Google Play and t
 - [x] Web home: greeting, active warranties, attention required, recent assets and activity, quick actions, ownership
       cost (25.5, 25.6)
 - [ ] Frequently accessed assets and a home screen people can rearrange (25.5, 25.6)
-- [ ] Asset list: image, warranty indicator, sorting, grid view, bulk actions (25.7)
-- [ ] Asset header: purchase date, warranty state, location, QR action (25.8)
-- [ ] Timeline: filter across all pages, who did it, related documents (12, 25.9)
-- [ ] Guided add-asset steps, saved draft, upload progress (25.10, 25.11)
-- [ ] Charts for cost over time and repair trends (16)
+- [x] Asset list: image, warranty indicator, sorting, grid view, bulk actions (25.7)
+- [x] Asset header: purchase date, warranty state, location, QR action (25.8)
+- [x] Timeline: filter across all pages, who did it, related documents (12, 25.9)
+- [x] Guided add-asset steps, saved draft, upload progress on the web (25.10, 25.11); the phone form is listed below
+- [x] Charts for cost over time and repair trends (16)
 
 ## Phone features (10, 11, 17, 31)
 

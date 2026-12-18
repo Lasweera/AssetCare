@@ -231,6 +231,24 @@ export function Card({ title, children, add, addLabel }: {
   );
 }
 
+/** Bars drawn with plain elements; the figure is written beside each, so colour and length are not the only cue. */
+export function Bars({ rows, empty }: { rows: { label: string; value: number }[] | undefined; empty: string }) {
+  if (!rows) return <p className="muted">{t('Loading…')}</p>;
+  if (!rows.some(r => r.value > 0)) return <p className="empty">{t(empty)}</p>;
+  const most = Math.max(...rows.map(r => r.value));
+  return (
+    <dl className="bars">
+      {rows.map(r => (
+        <div key={r.label}>
+          <dt>{r.label}</dt>
+          <dd><span aria-hidden style={{ width: `${(r.value / most) * 100}%` }} /></dd>
+          <dd>{r.value.toLocaleString()}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function Failed({ error }: { error: string }) {
   return error ? <p role="alert" className="error">{error}</p> : null;
 }

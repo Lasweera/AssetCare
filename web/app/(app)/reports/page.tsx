@@ -3,7 +3,7 @@
 import { t } from '@/lib/i18n';
 import { useState } from 'react';
 import { download } from '@/lib/api';
-import { Action, Card, Table, useLoad, words } from '@/lib/ui';
+import { Action, Bars, Card, Table, useLoad, words } from '@/lib/ui';
 import { useWorkspace } from '../layout';
 
 export default function Reports() {
@@ -14,6 +14,10 @@ export default function Reports() {
   const report = useLoad(`${base}/reports/${key}`);
   const costs = useLoad<any[]>(`${base}/analytics/costs?by=${by}`);
   const names: string[] = Array.isArray(keys.data) ? keys.data : Object.keys(keys.data ?? {});
+  const monthly = useLoad<any[]>(`${base}/analytics/costs?by=month`);
+  const currencies = [...new Set<string>((monthly.data ?? []).map(c => c.currency))];
+  const series = (currency: string, field: string) => (monthly.data ?? [])
+    .filter(c => c.currency === currency).slice(-12).map(c => ({ label: c.label, value: Number(c[field]) }));
   const most = Math.max(1, ...(costs.data ?? []).map(c => Number(c.total)));
   return (
     <>
@@ -30,6 +34,14 @@ export default function Reports() {
         ]} />
         <small>{t("Recorded actual amounts. Unfinished repairs are estimates and are not included in totals.")}</small>
       </Card>
+      {(currencies.length ? currencies : ['']).map(currency => (
+        <Card key={currency} title="Cost over time">
+          <p className="muted">{currency}</p>
+          <Bars rows={monthly.data && series(currency, 'total')} empty="No costs recorded." />
+          <h2>{t('Repair expenses')}</h2>
+          <Bars rows={monthly.data && series(currency, 'repair')} empty="No repair costs recorded." />
+        </Card>
+      ))}
       <Card title="Reports">
         <div className="bar">
           <select aria-label="Report" value={key} onChange={e => setKey(e.target.value)}>

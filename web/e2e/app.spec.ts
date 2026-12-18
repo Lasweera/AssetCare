@@ -54,7 +54,7 @@ test.describe.serial('a new person', () => {
     await signIn(page);
     await page.goto('/assets/new');
     await page.getByLabel('Name').first().fill('Test fridge');
-    await page.getByRole('button', { name: 'Save asset' }).click();
+    await page.getByRole('button', { name: 'Save now' }).click();
     await expect(page.getByRole('heading', { name: 'Test fridge' })).toBeVisible();
     await page.getByRole('tab', { name: 'Warranty' }).click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();

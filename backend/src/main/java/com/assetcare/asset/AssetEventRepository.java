@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 interface AssetEventRepository extends JpaRepository<AssetEvent, UUID> {
     /** Own events, the neutral milestones everyone sees, and events for shared categories. */
     @Query("""
-            select e from AssetEvent e where e.assetId = :assetId and (
+            select e from AssetEvent e where e.assetId = :assetId and e.type like concat(:prefix, '%') and (
                 e.workspaceId = :workspaceId
                 or e.type in :milestones
                 or (e.workspaceId in :purchaseSources and e.type like 'purchase.%')
@@ -22,5 +22,5 @@ interface AssetEventRepository extends JpaRepository<AssetEvent, UUID> {
     Page<AssetEvent> findVisible(UUID assetId, UUID workspaceId, Collection<String> milestones,
             Collection<UUID> purchaseSources, Collection<UUID> warrantySources, Collection<UUID> repairSources,
             Collection<UUID> maintenanceSources, Collection<UUID> inspectionSources,
-            Collection<UUID> componentSources, Pageable page);
+            Collection<UUID> componentSources, String prefix, Pageable page);
 }
