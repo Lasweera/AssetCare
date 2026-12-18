@@ -96,7 +96,8 @@ Each is off until configured (names as in `backend/.env`; see `compose.prod.yml`
 For push, create a free Firebase project, add an Android app with the package `com.assetcare.assetcare`, give the API
 the service account file, and build the app with
 `--dart-define=FCM_PROJECT_ID=... --dart-define=FCM_APP_ID=... --dart-define=FCM_API_KEY=... --dart-define=FCM_SENDER_ID=...`.
-No push message has been delivered to a phone yet.
+Push has been delivered to the Android emulator, but not yet to a real phone. The values come from the app's
+`google-services.json`; keep it and the service account file in `ops/secrets/`, which git ignores.
 
 ## Translations
 

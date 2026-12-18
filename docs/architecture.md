@@ -75,7 +75,7 @@ have entities.
 
 Needs an account, credentials or an outside party:
 
-- Android push is built but has never delivered: it needs a Firebase project. iOS push needs Apple credentials.
+- Android push needs a Firebase project. It has delivered to an emulator, not yet to a real phone. iOS push needs Apple credentials.
   SMS is not planned.
 - Official recall feeds and cloud-storage integrations. Recalls are checked only against notices a workspace enters.
 - Verification of service providers and retailers, a provider directory and technician accounts.
