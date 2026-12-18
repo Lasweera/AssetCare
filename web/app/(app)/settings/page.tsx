@@ -6,16 +6,19 @@ import { useState } from 'react';
 import { api, download } from '@/lib/api';
 import { Action, Card, Form, Table, useLoad } from '@/lib/ui';
 import { useWorkspace } from '../layout';
+import { applyPrefs } from '@/lib/prefs';
 import { TwoStep } from './two-step';
 
 const roles = ['OWNER', 'ADMIN', 'MANAGER', 'STAFF', 'MEMBER'];
 const topics = ['asset', 'purchase', 'warranty', 'claim', 'document', 'maintenance', 'repair', 'inspection', 'component', 'assignment', 'movement', 'ownership'];
 
 export default function Settings() {
-  const { ws, base, reload } = useWorkspace();
+  const { ws, base, all, reload } = useWorkspace();
   const router = useRouter();
   const me = useLoad(`/users/me`);
   const sessions = useLoad(`/auth/sessions`);
+  const consents = useLoad<any[]>(`/users/me/consents`);
+  const push = consents.data?.find(c => c.purpose === 'PUSH_NOTIFICATIONS');
   const members = useLoad(`/workspaces/${ws.id}/members`);
   const admin = ws.role === 'OWNER' || ws.role === 'ADMIN';
   const invitations = useLoad(admin ? `/workspaces/${ws.id}/invitations` : null);
@@ -30,11 +33,28 @@ export default function Settings() {
         <Card title={`Profile · ${u.email}`}>
           <Form submit="Save profile" fields={[
             { name: 'displayName', label: 'Name', value: u.displayName }, { name: 'currency', value: u.currency },
-            { name: 'timeZone', value: u.timeZone }, { name: 'language', type: 'select', value: u.language, options: [['en', 'English'], ['si', 'සිංහල'], ['ta', 'தமிழ்']], hint: 'Screens are in English for now.' },
+            { name: 'timeZone', value: u.timeZone }, { name: 'language', type: 'select', value: u.language, options: [['en', 'English'], ['si', 'සිංහල'], ['ta', 'தமிழ்']] },
           ]} onSubmit={async v => { await api('PATCH', '/users/me', v); return 'Saved.'; }} />
+          <Form submit="Save display settings" fields={[
+            { name: 'theme', type: 'select', value: u.theme, options: ['SYSTEM', 'LIGHT', 'DARK'] },
+            { name: 'dateFormat', type: 'select', value: u.dateFormat, options: [['AUTO', t('Follow this device')], ['DMY', '31/12/2026'], ['MDY', '12/31/2026'], ['YMD', '2026-12-31']] },
+            { name: 'units', type: 'select', value: u.units, options: ['METRIC', 'IMPERIAL'] },
+            { name: 'defaultWorkspaceId', label: 'Default workspace', type: 'select', value: u.defaultWorkspaceId, options: all.map(w => [w.id, w.name]) },
+            { name: 'largeText', type: 'checkbox', value: u.largeText },
+            { name: 'reducedMotion', type: 'checkbox', value: u.reducedMotion },
+          ]} onSubmit={async v => { applyPrefs(await api('PATCH', '/users/me', v)); me.reload(); return 'Saved.'; }} />
           <Form submit="Change password" fields={[
             { name: 'currentPassword', type: 'password', required: true }, { name: 'newPassword', type: 'password', required: true },
           ]} onSubmit={async v => { await api('POST', '/auth/change-password', v); sessions.reload(); return 'Password changed.'; }} />
+        </Card>
+      )}
+      {push && (
+        <Card title="Privacy">
+          <p className="muted">{t("Phone notifications are delivered through Google, which receives their text. They are off unless you agree.")}</p>
+          <p>{t("Phone notifications")}: <b>{t(push.granted ? 'Allowed' : 'Not allowed')}</b></p>
+          <Action plain run={() => api('PUT', '/users/me/consents/PUSH_NOTIFICATIONS', { granted: !push.granted }).then(consents.reload)}>
+            {push.granted ? 'Withdraw' : 'Allow'}
+          </Action>
         </Card>
       )}
       <TwoStep />

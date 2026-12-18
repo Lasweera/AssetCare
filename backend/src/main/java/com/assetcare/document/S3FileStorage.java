@@ -19,7 +19,7 @@ import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
 /** Any S3-compatible object store. Used instead of the local directory when app.s3.endpoint is set. */
 @Component
 @ConditionalOnExpression("!'${app.s3.endpoint:}'.isBlank()")
-class S3FileStorage implements FileStorage {
+class S3FileStorage implements RawStorage {
     private final S3Client s3;
     private final String bucket;
 

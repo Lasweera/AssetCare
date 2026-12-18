@@ -371,4 +371,19 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get language => 'மொழி';
+
+  @override
+  String get display => 'காட்சி';
+
+  @override
+  String get theme => 'தோற்றம்';
+
+  @override
+  String get accessibility => 'அணுகல்தன்மை';
+
+  @override
+  String get privacy => 'தனியுரிமை';
+
+  @override
+  String get pushConsent => 'Google வழியாக அறிவிப்புகளை அனுப்பு';
 }

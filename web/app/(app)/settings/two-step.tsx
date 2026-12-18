@@ -14,7 +14,7 @@ export function TwoStep() {
     <Card title={`Two-step sign-in: ${status.data.enabled ? 'on' : 'off'}`}>
       {codes && (
         <>
-          <p><b>Save these recovery codes now.</b> Each signs you in once if you lose your phone. They are not shown again.</p>
+          <p><b>{t("Save these recovery codes now.")}</b> Each signs you in once if you lose your phone. They are not shown again.</p>
           <pre>{codes.join('\n')}</pre>
         </>
       )}

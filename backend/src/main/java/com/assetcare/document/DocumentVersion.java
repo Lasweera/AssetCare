@@ -35,6 +35,7 @@ public class DocumentVersion {
         this.uploadedById = uploadedById;
     }
 
+    UUID getId() { return id; }
     UUID getDocumentId() { return documentId; }
     int getVersion() { return version; }
     String getStorageKey() { return storageKey; }

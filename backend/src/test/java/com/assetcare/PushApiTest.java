@@ -71,6 +71,9 @@ class PushApiTest extends ApiTestSupport {
         var workspace = call("GET", "/workspaces", owner, null).body().get(0).get("id").asString();
         var base = "/workspaces/" + workspace + "/assets";
         var asset = call("POST", base, owner, Map.of("name", "Fridge")).body().get("asset").get("id").asString();
+        // Nothing goes through Google until the person agrees.
+        assertThat(call("PUT", "/users/me/consents/PUSH_NOTIFICATIONS", owner, Map.of("granted", true)).status())
+                .isEqualTo(204);
         assertThat(call("PUT", "/devices", owner, Map.of("token", "phone-1")).status()).isEqualTo(204);
         call("POST", base + "/" + asset + "/warranties", owner,
                 Map.of("name", "Maker", "type", "MANUFACTURER", "endsOn", LocalDate.now().plusDays(5).toString()));

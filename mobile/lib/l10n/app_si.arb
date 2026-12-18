@@ -117,5 +117,10 @@
   "daysAhead": "දින මෙපමණකට පෙර මට සිහිපත් කරන්න",
   "showInApp": "යෙදුමේ පෙන්වන්න",
   "sendByEmail": "විද්‍යුත් තැපෑලෙන් යවන්න",
-  "language": "භාෂාව"
+  "language": "භාෂාව",
+  "display": "දර්ශනය",
+  "theme": "තේමාව",
+  "accessibility": "ප්‍රවේශ්‍යතාව",
+  "privacy": "පෞද්ගලිකත්වය",
+  "pushConsent": "Google හරහා දැනුම්දීම් යවන්න"
 }

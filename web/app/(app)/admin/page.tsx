@@ -37,7 +37,7 @@ export default function Admin() {
             </>
           )} />
         <div className="bar">
-          <button className="plain" disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>
+          <button className="plain" disabled={!page} onClick={() => setPage(page - 1)}>{t("Previous")}</button>
           <button className="plain" disabled={(page + 1) * 50 >= (users.data?.total ?? 0)} onClick={() => setPage(page + 1)}>Next</button>
         </div>
       </Card>

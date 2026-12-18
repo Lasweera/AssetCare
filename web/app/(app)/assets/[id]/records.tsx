@@ -2,7 +2,7 @@
 
 import { t } from '@/lib/i18n';
 import { useState } from 'react';
-import { api, blobUrl, download } from '@/lib/api';
+import { api, blobUrl, downloadLink } from '@/lib/api';
 import { Action, Card, Field, Form, Table, conditions, useLoad, words } from '@/lib/ui';
 
 export type Props = { path: string; asset: any; changed: () => void };
@@ -32,7 +32,7 @@ export function Purchases({ path }: Props) {
       {editing && <Form key={editing.id} submit="Save purchase" fields={fields(editing)} onSubmit={save(editing.id)} />}
       <Table rows={list.data} empty="No purchase recorded. Add one to keep proof of what you paid."
         columns={['purchasedOn', 'vendor', ['Price', r => (r.price == null ? '—' : `${r.currency} ${r.price}`)], 'invoiceNumber']}
-        actions={r => !r.fromPreviousOwner && <button className="plain" onClick={() => setEditing(r)}>Edit</button>} />
+        actions={r => !r.fromPreviousOwner && <button className="plain" onClick={() => setEditing(r)}>{t("Edit")}</button>} />
     </Card>
   );
 }
@@ -54,7 +54,7 @@ export function Warranties({ path }: Props) {
       )}>
         <Table rows={list.data} empty="No warranty recorded. Add one and you will be reminded before it ends."
           columns={['name', 'type', 'provider', 'endsOn', 'state']}
-          actions={r => !r.fromPreviousOwner && <button className="plain" onClick={() => setOpen(r)}>Open</button>} />
+          actions={r => !r.fromPreviousOwner && <button className="plain" onClick={() => setOpen(r)}>{t("Open")}</button>} />
       </Card>
       {open && (
         <>
@@ -89,7 +89,7 @@ function Claims({ path }: { path: string }) {
         await api('PUT', `${path}/${editing.id}`, v); setEditing(undefined); list.reload();
       }} />}
       <Table rows={list.data} empty="No claims." columns={['submittedOn', 'reference', 'reason', 'status']}
-        actions={r => <button className="plain" onClick={() => setEditing(r)}>Update</button>} />
+        actions={r => <button className="plain" onClick={() => setEditing(r)}>{t("Update")}</button>} />
     </Card>
   );
 }
@@ -121,7 +121,7 @@ export function Documents({ path, asset, changed }: Props) {
           actions={r => (
             <>
               <Action plain run={async () => setPreview({ url: await blobUrl(`${path}/documents/${r.id}/download`), type: latest(r).mimeType, title: r.title })}>View</Action>
-              <Action plain run={() => download(`${path}/documents/${r.id}/download`)}>Download</Action>
+              <Action plain run={() => downloadLink(`${path}/documents/${r.id}/link`)}>Download</Action>
               {!r.fromPreviousOwner && r.type === 'PHOTO' && asset.photoDocumentId !== r.id && (
                 <Action plain run={() => api('PUT', `${path}/photo`, { documentId: r.id }).then(changed)}>Use as main photo</Action>
               )}
@@ -144,7 +144,7 @@ export function Documents({ path, asset, changed }: Props) {
           {preview.type.startsWith('image/')
             ? <img src={preview.url} alt={preview.title} style={{ maxWidth: '100%' }} />
             : <iframe src={preview.url} title={preview.title} style={{ width: '100%', height: '70vh', border: 0 }} />}
-          <button className="plain" onClick={() => setPreview(undefined)}>Close preview</button>
+          <button className="plain" onClick={() => setPreview(undefined)}>{t("Close preview")}</button>
         </Card>
       )}
     </>
@@ -158,7 +158,7 @@ export function Inspections({ path, changed }: Props) {
     <>
       {condition.data && (
         <Card title="Condition">
-          <p>Now: <b>{words(condition.data.current)}</b> · Trend: {words(condition.data.trend)} · Repairs in the last year: {condition.data.repairsInLastYear}</p>
+          <p>{t("Now:")} <b>{words(condition.data.current)}</b> · {t("Trend")}: {words(condition.data.trend)} · {t("Repairs in the last year")}: {condition.data.repairsInLastYear}</p>
           {condition.data.notes.map((n: string) => <p key={n} className="muted">{n}</p>)}
         </Card>
       )}
@@ -237,7 +237,7 @@ export function Money({ path }: Props) {
           { name: 'yearlyUpkeepReplacement', type: 'number' }, { name: 'resaleIfReplaced', type: 'number' }, { name: 'currentValue', type: 'number' },
         ]} onSubmit={async v => setResult(await api('POST', `${path}/repair-or-replace`, v))} />
         {result && <Result value={result} />}
-        <p className="muted">An estimate from the figures you enter, not a recommendation or a guarantee.</p>
+        <p className="muted">{t("An estimate from the figures you enter, not a recommendation or a guarantee.")}</p>
       </Card>
     </>
   );

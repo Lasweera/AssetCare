@@ -2,6 +2,8 @@ package com.assetcare.user;
 
 import com.assetcare.common.Errors;
 import com.assetcare.security.AuthUser;
+import com.assetcare.workspace.AccessService;
+import com.assetcare.workspace.Permission;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -19,10 +21,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/users/me")
 class UserController {
     record Profile(UUID id, String email, String displayName, String language,
-            String currency, String timeZone, Instant createdAt) {
+            String currency, String timeZone, String dateFormat, String units, String theme, boolean largeText,
+            boolean reducedMotion, UUID defaultWorkspaceId, Instant createdAt) {
         static Profile of(User u) {
             return new Profile(u.getId(), u.getEmail(), u.getDisplayName(), u.getLanguage(),
-                    u.getCurrency(), u.getTimeZone(), u.getCreatedAt());
+                    u.getCurrency(), u.getTimeZone(), u.getDateFormat(), u.getUnits(), u.getTheme(),
+                    u.isLargeText(), u.isReducedMotion(), u.getDefaultWorkspaceId(), u.getCreatedAt());
         }
     }
 
@@ -30,7 +34,13 @@ class UserController {
             @Size(min = 1, max = 80) String displayName,
             @Pattern(regexp = "en|si|ta") String language,
             @Pattern(regexp = "[A-Z]{3}") String currency,
-            String timeZone) {
+            String timeZone,
+            @Pattern(regexp = "AUTO|DMY|MDY|YMD") String dateFormat,
+            @Pattern(regexp = "METRIC|IMPERIAL") String units,
+            @Pattern(regexp = "SYSTEM|LIGHT|DARK") String theme,
+            Boolean largeText,
+            Boolean reducedMotion,
+            UUID defaultWorkspaceId) {
         ProfileUpdate {
             displayName = displayName == null ? null : displayName.strip();
         }
@@ -38,8 +48,11 @@ class UserController {
 
     private final UserRepository users;
 
-    UserController(UserRepository users) {
+    private final AccessService access;
+
+    UserController(UserRepository users, AccessService access) {
         this.users = users;
+        this.access = access;
     }
 
     @GetMapping
@@ -52,8 +65,13 @@ class UserController {
         if (body.timeZone() != null && !ZoneId.getAvailableZoneIds().contains(body.timeZone())) {
             throw Errors.badRequest("Unknown time zone");
         }
+        if (body.defaultWorkspaceId() != null) {
+            access.require(auth.id(), body.defaultWorkspaceId(), Permission.READ_ASSETS);
+        }
         var user = users.findById(auth.id()).orElseThrow();
         user.updateProfile(body.displayName(), body.language(), body.currency(), body.timeZone());
+        user.updateDisplay(body.dateFormat(), body.units(), body.theme(), body.largeText(), body.reducedMotion(),
+                body.defaultWorkspaceId());
         return Profile.of(users.saveAndFlush(user));
     }
 }

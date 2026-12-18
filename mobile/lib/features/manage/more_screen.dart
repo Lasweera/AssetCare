@@ -81,6 +81,35 @@ class MoreScreen extends ConsumerWidget {
       if (chosen != null) await ref.read(languageProvider.notifier).choose(chosen);
     }
 
+    Future<void> appearance() => attempt(context, () async {
+          final shown = ref.read(displayProvider);
+          final values = await askFields(context, t.display, [
+            Field('theme', t.theme, options: const ['SYSTEM', 'LIGHT', 'DARK'], value: shown.theme, required: true),
+            Field('accessibility', t.accessibility, multi: true, options: const ['LARGE_TEXT', 'REDUCED_MOTION'],
+                value: [if (shown.largeText) 'LARGE_TEXT', if (shown.reducedMotion) 'REDUCED_MOTION'].join(',')),
+          ]);
+          if (values == null) return;
+          final chosen = values['accessibility'] as List;
+          final large = chosen.contains('LARGE_TEXT'), still = chosen.contains('REDUCED_MOTION');
+          await ref.read(displayProvider.notifier).choose(values['theme'] as String, large, still);
+          // Kept on the account too, so the web follows.
+          await api.json('PATCH', '/users/me', {'theme': values['theme'], 'largeText': large, 'reducedMotion': still});
+        });
+
+    Future<void> privacy() => attempt(context, () async {
+          final consents = (await api.json('GET', '/users/me/consents') as List).cast<Map<String, dynamic>>();
+          final allowed = consents.any((c) => c['purpose'] == 'PUSH_NOTIFICATIONS' && c['granted'] == true);
+          if (!context.mounted) return;
+          final values = await askFields(context, t.privacy, [
+            Field('allow', t.pushConsent, multi: true, options: const ['PUSH_NOTIFICATIONS'],
+                value: allowed ? 'PUSH_NOTIFICATIONS' : ''),
+          ]);
+          if (values == null) return;
+          await api.json('PUT', '/users/me/consents/PUSH_NOTIFICATIONS',
+              {'granted': (values['allow'] as List).isNotEmpty});
+          if (context.mounted) context.say(t.saved);
+        });
+
     final entries = <(IconData, String, VoidCallback)>[
       (Icons.sync, t.sync, () => open(context, const SyncScreen())),
       (Icons.move_to_inbox, t.incomingTransfers,
@@ -95,6 +124,8 @@ class MoreScreen extends ConsumerWidget {
       (Icons.security, t.twoStep, () => attempt(context, () => setUpTwoStep(context, api))),
       (Icons.notifications_active, t.reminderSettings, reminders),
       (Icons.translate, t.language, language),
+      (Icons.contrast, t.display, appearance),
+      (Icons.privacy_tip, t.privacy, privacy),
       (Icons.devices, t.signedInDevices, () => open(context, devicesScreen(context))),
     ];
 

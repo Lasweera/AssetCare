@@ -53,7 +53,8 @@ class AccountController {
         var data = new LinkedHashMap<String, Object>();
         data.put("exportedAt", Instant.now().toString());
         data.put("profile", rows("""
-                select email, display_name, language, currency, time_zone, created_at::text from users
+                select email, display_name, language, currency, time_zone, date_format, units, theme, large_text,
+                    reduced_motion, created_at::text from users
                 where id = ?""", user));
         data.put("workspaces", rows("""
                 select w.id, w.name, w.type::text, m.role::text from workspace_member m
@@ -62,6 +63,8 @@ class AccountController {
                 select a.id, a.workspace_id, a.name, a.brand, a.model, a.serial_number from asset a
                 join workspace_member m on m.workspace_id = a.workspace_id
                 where m.user_id = ? and m.role = 'OWNER'""", user));
+        data.put("consents", rows("""
+                select purpose, granted, recorded_at::text from user_consent where user_id = ? order by id""", user));
         data.put("sessions", rows("""
                 select user_agent, ip_address, created_at::text, last_used_at::text from session
                 where user_id = ?""", user));
@@ -98,6 +101,7 @@ class AccountController {
         }
         for (var sql : List.of(
                 "delete from device_token where user_id = ?",
+                "delete from user_consent where user_id = ?",
                 "delete from session where user_id = ?",
                 "delete from mfa_recovery_code where user_id = ?",
                 "update users set mfa_enabled = false, mfa_secret = null where id = ?",

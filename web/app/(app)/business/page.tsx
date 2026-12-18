@@ -26,7 +26,7 @@ export default function Business() {
 
   return (
     <>
-      <h1>Business and household</h1>
+      <h1>{t("Business and household")}</h1>
       <Card title="Assigned to me">
         <Table rows={mine.data} empty="Nothing is assigned to you." columns={['name', 'brand', 'model', 'location', 'dueBackOn']}
           actions={r => <Action plain run={async () => {
@@ -68,7 +68,7 @@ export default function Business() {
           { name: 'suspended', label: 'Access suspended', type: 'checkbox', value: editing.suspended },
         ]} onSubmit={async v => { await api('PUT', `${base}/employees/${editing.memberId}`, v); setEditing(undefined); employees.reload(); }} />}
         <Table rows={employees.data} empty="Only you so far." columns={['displayName', 'email', 'role', 'jobTitle', 'assignedAssets', 'suspended']}
-          actions={r => <button className="plain" onClick={() => setEditing(r)}>Edit</button>} />
+          actions={r => <button className="plain" onClick={() => setEditing(r)}>{t("Edit")}</button>} />
       </Card>
       <Card title="Movements">
         <Table rows={movements.data} empty="No movements." columns={['movedAt', 'assetName', 'fromLocation', 'toLocation', 'reason', 'status']}

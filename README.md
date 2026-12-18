@@ -87,6 +87,7 @@ Each is off until configured (names as in `backend/.env`; see `compose.prod.yml`
 | Malware scanning of uploads (ClamAV) | `CLAMAV_HOST` |
 | S3-compatible storage instead of a local directory | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` |
 | Reading photos and scans (Tesseract; on in the Docker image) | `OCR_COMMAND`, `OCR_LANGUAGES` |
+| Request limits shared between instances (Redis) | `REDIS_URL` |
 | Platform administrators (they must turn on two-step sign-in) | `ADMIN_EMAILS` |
 | Android push notifications | `FCM_CREDENTIALS` and the app build values below |
 
@@ -109,7 +110,7 @@ Edit `i18n/translations.txt`, then run `node i18n/build.mjs` and `flutter gen-l1
 
 These tests wipe the `assetcare_test` database. Run `flutter test` in `mobile/`.
 
-Browser tests need the API running (start it with `--app.auth-rate-limit=1000`) and a built web app. In `web/`,
+Browser tests need the API running (start it with `--app.auth-rate-limit=1000 --app.rate-limit=10000`) and a built web app. In `web/`,
 run `npm run build`, then `npm run e2e`. Set `PW_CHANNEL=msedge` to use an installed Edge instead of downloading Chromium.
 
 The scanner, storage and text recognition test runs with `OPTIONAL_SERVICES=true`; see `OptionalServicesTest`.

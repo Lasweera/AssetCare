@@ -3,6 +3,7 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useId, useState } from 'react';
 import { api } from './api';
 import { t } from './i18n';
+import { formatDate } from './prefs';
 
 /** Loads a GET path. Pass null to wait. */
 export function useLoad<T = any>(path: string | null) {
@@ -30,7 +31,7 @@ export function words(value: unknown): string {
   if (typeof value === 'boolean') return t(value ? 'Yes' : 'No');
   if (Array.isArray(value)) return value.map(words).join(', ') || '—';
   const text = String(value);
-  if (/^\d{4}-\d\d-\d\dT/.test(text)) return new Date(text).toLocaleString();
+  if (/^\d{4}-\d\d-\d\d([T ]\d\d:|$)/.test(text)) return formatDate(text);
   if (/^[A-Z][A-Z_]+$/.test(text)) return t(text[0] + text.slice(1).toLowerCase().replaceAll('_', ' '));
   return text;
 }
@@ -140,7 +141,7 @@ export function Form({ fields, submit, onSubmit, children }: {
       <div className="wide actions">
         <button disabled={busy}>{t(busy ? 'Working…' : submit)}</button>
         {error && <p role="alert" className="error">{error}</p>}
-        {done && <p role="status" className="ok">{done}</p>}
+        {done && <p role="status" className="ok">{t(done)}</p>}
       </div>
     </form>
   );

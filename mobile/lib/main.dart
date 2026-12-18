@@ -50,18 +50,42 @@ class AssetCareApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
     final language = ref.watch(languageProvider);
-    final theme = ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0F766E), primary: const Color(0xFF13294B), secondary: const Color(0xFF0F766E)),
-      scaffoldBackgroundColor: const Color(0xFFF7F7F4),
-      inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-    );
+    final display = ref.watch(displayProvider);
+    ThemeData themed(Brightness brightness) {
+      final light = brightness == Brightness.light;
+      return ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+            brightness: brightness,
+            seedColor: const Color(0xFF0F766E),
+            primary: light ? const Color(0xFF13294B) : null,
+            secondary: light ? const Color(0xFF0F766E) : null),
+        scaffoldBackgroundColor: light ? const Color(0xFFF7F7F4) : null,
+        inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+      );
+    }
+
+    final mode = switch (display.theme) { 'LIGHT' => ThemeMode.light, 'DARK' => ThemeMode.dark, _ => ThemeMode.system };
+    Widget accessible(BuildContext context, Widget? child) {
+      final media = MediaQuery.of(context);
+      return MediaQuery(
+        data: media.copyWith(
+          // On top of the phone's own text size, not instead of it.
+          textScaler: display.largeText ? TextScaler.linear(media.textScaler.scale(1) * 1.2) : media.textScaler,
+          disableAnimations: media.disableAnimations || display.reducedMotion,
+        ),
+        child: child!,
+      );
+    }
+
     const delegates = AppLocalizations.localizationsDelegates;
     const locales = AppLocalizations.supportedLocales;
     if (session.value == null) {
       return MaterialApp(
         title: 'AssetCare',
-        theme: theme,
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        themeMode: mode,
+        builder: accessible,
         locale: language,
         localizationsDelegates: delegates,
         supportedLocales: locales,
@@ -70,7 +94,10 @@ class AssetCareApp extends ConsumerWidget {
     }
     return MaterialApp.router(
       title: 'AssetCare',
-      theme: theme,
+      theme: themed(Brightness.light),
+      darkTheme: themed(Brightness.dark),
+      themeMode: mode,
+      builder: accessible,
       locale: language,
       localizationsDelegates: delegates,
       supportedLocales: locales,

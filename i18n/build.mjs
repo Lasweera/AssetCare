@@ -22,6 +22,8 @@ for (const [index, locale] of ['si', 'ta'].entries()) {
   writeFileSync(new URL(`mobile/lib/l10n/app_${locale}.arb`, root), JSON.stringify(arb, null, 2) + '\n');
 }
 writeFileSync(new URL('web/lib/translations.json', root), JSON.stringify(Object.fromEntries(table)) + '\n');
+// The server translates error messages, email and reminders from the same list.
+writeFileSync(new URL('backend/src/main/resources/translations.json', root), JSON.stringify(Object.fromEntries(table)) + '\n');
 console.log(table.size, 'strings');
 
 const values = read('i18n/translations.txt').split(/\r?\n# Values\r?\n/)[1].split(/\r?\n/).filter(l => l && !l.startsWith('#'));

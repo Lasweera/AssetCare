@@ -11,6 +11,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app_state.dart';
 import '../../core/api.dart';
+import '../../core/db.dart';
 import '../common.dart';
 import '../manage/asset_records.dart';
 import '../manage/resource_screen.dart';
@@ -27,7 +28,8 @@ class AssetDetail extends ConsumerWidget {
     final row = matching.first;
     final asset = jsonDecode(row.data) as Map<String, dynamic>;
     final workspace = row.workspaceId;
-    final pending = (ref.watch(queueProvider).value ?? const []).any((op) => op.assetId == id);
+    final queued = [...(ref.watch(queueProvider).value ?? const []).where((op) => op.assetId == id)];
+    final pending = queued.isNotEmpty;
     final t = context.t;
     final sync = ref.read(syncProvider);
 
@@ -121,6 +123,17 @@ class AssetDetail extends ConsumerWidget {
         ]),
         if (asset['serialNumber'] != null) Text('${t.serialNumber}: ${asset['serialNumber']}'),
         if (asset['description'] != null) Text(asset['description'] as String),
+        // What is still waiting on this phone, so it is not entered twice.
+        for (final op in queued)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(op.status == 'pending' ? Icons.cloud_upload : Icons.error_outline),
+            title: Text(_summary(context, op)),
+            subtitle: Text([
+              MaterialLocalizations.of(context).formatMediumDate(op.createdAt),
+              if (op.error != null) op.error!,
+            ].join(' · ')),
+          ),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final (icon, label, run) in actions)
@@ -145,6 +158,19 @@ class AssetDetail extends ConsumerWidget {
       ]),
     );
   }
+}
+
+String _summary(BuildContext context, OutboxData op) {
+  final t = context.t;
+  final body = op.payload == null ? const {} : jsonDecode(op.payload!) as Map<String, dynamic>;
+  return switch (op.type) {
+    'maintenance' => '${t.recordMaintenance}: ${body['title'] ?? ''}',
+    'repair' => '${t.reportDamage}: ${body['issue'] ?? ''}',
+    'inspection' => '${t.inspect}: ${context.value(body['condition'])}',
+    'upload' => '${t.addDocument}: ${Uri.parse(op.path).queryParameters['title'] ?? ''}',
+    'assetCreate' => '${body['name'] ?? ''}',
+    _ => t.editAsset,
+  };
 }
 
 /// The asset is no longer under this id: it was just sent and got its real one.

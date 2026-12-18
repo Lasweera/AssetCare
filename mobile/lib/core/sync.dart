@@ -174,6 +174,7 @@ class SyncService {
 
   Future<void> _applied(OutboxData op, dynamic data) async {
     await (db.delete(db.outbox)..where((o) => o.seq.equals(op.seq))).go();
+    await AppDatabase.dropCopies([op]);
     if (op.type != 'assetCreate' && op.type != 'assetUpdate') return;
 
     // A new asset comes wrapped, with a note about duplicate serial numbers.
@@ -202,7 +203,7 @@ class SyncService {
       // Everything queued for an asset that was never created goes with it.
       final gone = db.delete(db.outbox)
         ..where((o) => op.type == 'assetCreate' ? o.assetId.equals(op.assetId) : o.seq.equals(op.seq));
-      await gone.go();
+      await AppDatabase.dropCopies(await gone.goAndReturn());
       if (op.type == 'assetCreate') {
         await (db.delete(db.cachedAssets)..where((a) => a.id.equals(op.assetId))).go();
       }

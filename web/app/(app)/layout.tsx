@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, refresh, signOut } from '@/lib/api';
 import { LanguagePicker, t } from '@/lib/i18n';
+import { applyPrefs } from '@/lib/prefs';
 
 export type Workspace = { id: string; name: string; type: string; role: string };
 
@@ -25,11 +26,13 @@ export default function App({ children }: { children: React.ReactNode }) {
   const [current, setCurrent] = useState<string>();
   const [unread, setUnread] = useState(0);
   const [admin, setAdmin] = useState(false);
+  const [failed, setFailed] = useState('');
 
   async function load() {
-    const list = await api<Workspace[]>('GET', '/workspaces');
+    const [list, me] = await Promise.all([api<Workspace[]>('GET', '/workspaces'), api('GET', '/users/me')]);
+    applyPrefs(me);
     setAll(list);
-    const wanted = new URLSearchParams(location.search).get('ws') ?? localStorage.getItem('ac-ws');
+    const wanted = new URLSearchParams(location.search).get('ws') ?? localStorage.getItem('ac-ws') ?? me.defaultWorkspaceId;
     setCurrent(list.find(w => w.id === wanted)?.id ?? list[0].id);
   }
 
@@ -37,7 +40,8 @@ export default function App({ children }: { children: React.ReactNode }) {
     refresh().then(ok => {
       // 403 means an administrator who still has to turn on two-step sign-in.
       if (ok) api('GET', '/admin/overview').then(() => setAdmin(true), e => setAdmin(e.status === 403));
-      if (ok) return load();
+      // Said on screen, rather than leaving "Loading" there for ever.
+      if (ok) return load().catch(e => setFailed(e.message));
       // Come back to the emailed link after signing in.
       sessionStorage.setItem('ac-next', location.pathname + location.search + location.hash);
       router.replace('/login');
@@ -49,6 +53,7 @@ export default function App({ children }: { children: React.ReactNode }) {
   }, [all, path]);
 
   const ws = all?.find(w => w.id === current);
+  if (failed) return <p className="narrow error" role="alert">{failed} <a href="">{t("Try again")}</a></p>;
   if (!ws || !all) return <p className="narrow">{t("Loading…")}</p>;
   return (
     <Context.Provider value={{ ws, base: `/workspaces/${ws.id}`, all, reload: load }}>

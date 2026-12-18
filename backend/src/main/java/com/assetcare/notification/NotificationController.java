@@ -1,6 +1,7 @@
 package com.assetcare.notification;
 
 import com.assetcare.common.Errors;
+import com.assetcare.common.Translator;
 import com.assetcare.security.AuthUser;
 import com.assetcare.workspace.AccessService;
 import jakarta.validation.Valid;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -45,8 +47,10 @@ class NotificationController {
     private final JdbcClient db;
     private final AccessService access;
     private final Notifier notifier;
+    private final Translator translator;
 
-    NotificationController(JdbcClient db, AccessService access, Notifier notifier) {
+    NotificationController(JdbcClient db, AccessService access, Notifier notifier, Translator translator) {
+        this.translator = translator;
         this.db = db;
         this.access = access;
         this.notifier = notifier;
@@ -54,7 +58,8 @@ class NotificationController {
 
     @GetMapping("/notifications")
     Inbox inbox(@AuthenticationPrincipal AuthUser user, @RequestParam(defaultValue = "false") boolean unread,
-            @RequestParam(defaultValue = "0") int page) {
+            @RequestParam(defaultValue = "0") int page,
+            @RequestHeader(value = "Accept-Language", required = false) String language) {
         // Losing access to a workspace also hides what it said.
         var mine = """
                 from notification n where n.user_id = :user and n.in_app
@@ -68,7 +73,11 @@ class NotificationController {
                 + " order by n.created_at desc, n.id limit 50 offset :offset")
                 .param("user", user.id()).param("offset", Math.clamp(page, 0, 1000) * 50)
                 .query(Item.class).list();
-        return new Inbox(count, items);
+        return new Inbox(count, items.stream()
+                .map(i -> new Item(i.id(), i.type(), i.category(), translator.translate(language, i.title()),
+                        translator.translate(language, i.body()), i.workspaceId(), i.assetId(), i.readAt(),
+                        i.createdAt()))
+                .toList());
     }
 
     /** Also run by the schedule; here so a person need not wait for it. */

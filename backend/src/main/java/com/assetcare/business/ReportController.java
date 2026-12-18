@@ -11,8 +11,6 @@ import com.assetcare.workspace.Permission;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -125,7 +123,9 @@ class ReportController {
         };
         var report = reports.run(key, workspaceId);
         if (format.equals("json")) return ResponseEntity.ok(report);
-        Object body = format.equals("csv") ? Csv.table(report.columns(), report.rows()) : Pdf.render(lines(report));
+        Object body = format.equals("csv") ? Csv.table(report.columns(), report.rows()) : Pdf.table(report.title(),
+                "Generated " + LocalDate.now(ZoneOffset.UTC) + ", " + report.rows().size() + " entries",
+                report.columns(), report.rows());
         audit.save(AuditLog.of("report.exported", user.id()).workspace(workspaceId)
                 .metadata(Map.of("report", key, "format", format)));
         var disposition = ContentDisposition.attachment().filename(key + "." + format).build();
@@ -133,24 +133,6 @@ class ReportController {
                 .header(HttpHeaders.CONTENT_TYPE, type)
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
                 .body(body);
-    }
-
-    /** Each row as labelled values, which stays readable however many columns there are. */
-    private static List<Pdf.Line> lines(Reports.Report report) {
-        var lines = new ArrayList<Pdf.Line>();
-        lines.add(new Pdf.Line(report.title(), true, 16));
-        lines.add(new Pdf.Line("Generated " + LocalDate.now(ZoneOffset.UTC) + ", " + report.rows().size()
-                + " entries", false, 10));
-        for (var row : report.rows()) {
-            var values = new LinkedHashMap<String, String>();
-            for (var i = 0; i < row.size(); i++) {
-                if (!row.get(i).isEmpty()) values.put(report.columns().get(i), row.get(i));
-            }
-            lines.add(new Pdf.Line("", false, 4));
-            lines.add(new Pdf.Line(String.join("  |  ",
-                    values.entrySet().stream().map(e -> e.getKey() + ": " + e.getValue()).toList()), false, 9));
-        }
-        return lines;
     }
 
     private int count(String sql, UUID workspaceId) {

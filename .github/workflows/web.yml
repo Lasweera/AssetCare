@@ -59,7 +59,7 @@ jobs:
       # Throwaway values for a database that exists only for this run.
       - run: |
           DB_PASSWORD=assetcare_dev JWT_ACCESS_SECRET=$(openssl rand -base64 48) DATA_KEY=$(openssl rand -base64 32) \
-            java -jar target/backend-0.1.0-SNAPSHOT.jar --app.auth-rate-limit=1000 > api.log 2>&1 &
+            java -jar target/backend-0.1.0-SNAPSHOT.jar --app.auth-rate-limit=1000 --app.rate-limit=10000 > api.log 2>&1 &
           timeout 90 sh -c 'until curl -s -o /dev/null http://localhost:3000/api/v1/workspaces; do sleep 2; done'
         working-directory: backend
       - run: npm ci && npm run build && npx playwright install --with-deps chromium && npm run e2e

@@ -62,7 +62,7 @@ class AssetService {
         var asset = new Asset(workspaceId, newPublicCode(), userId);
         asset.apply(details);
         assets.saveAndFlush(asset);
-        ownership.start(asset.getId(), workspaceId, null);
+        ownership.start(asset.getId(), workspaceId, null, null);
         timeline.add(asset, userId, "asset.registered", "Asset registered", null);
         return new Registration(asset, duplicate);
     }

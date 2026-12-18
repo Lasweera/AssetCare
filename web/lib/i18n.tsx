@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, ReactNode, useEffect, useState } from 'react';
+import { applyPrefs } from './prefs';
 import translations from './translations.json';
 
 /** The English text is the key, so anything without a translation simply stays in English. */
@@ -24,6 +25,7 @@ export function Localised({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState('en');
   useEffect(() => {
     show = setShown;
+    applyPrefs();
     apply(localStorage.getItem('ac-lang') ?? 'en');
   }, []);
   return <Fragment key={shown}>{children}</Fragment>;

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:assetcare/core/api.dart';
 import 'package:assetcare/core/db.dart';
@@ -62,6 +63,22 @@ void main() {
     expect(remote.sent.last.path, '/workspaces/w/assets/server-1');
     expect(jsonDecode(remote.sent.last.body!)['version'], 1);
     expect(await sync.asset(local), isNull);
+  });
+
+  test('the copy of an attached file goes once it is uploaded or discarded', () async {
+    final folder = Directory.systemTemp.createTempSync('assetcare-upload');
+    File copy(String name) => File('${folder.path}/$name')..writeAsStringSync('private');
+    final sent = copy('a.pdf'), dropped = copy('b.pdf');
+
+    await sync.upload('w', 'a', sent.path, 'OTHER', 'a.pdf');
+    remote.answer = (_, _, _) => const Reply(201, {});
+    await sync.push();
+    expect(sent.existsSync(), isFalse);
+
+    await sync.upload('w', 'a', dropped.path, 'OTHER', 'b.pdf');
+    await sync.discard((await queue()).single);
+    expect(dropped.existsSync(), isFalse);
+    folder.deleteSync(recursive: true);
   });
 
   test('a retry after a failure repeats the same key and body', () async {

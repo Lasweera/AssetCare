@@ -1,5 +1,6 @@
 'use client';
 
+import { units } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { useState } from 'react';
 import { api, blobUrl, download } from '@/lib/api';
@@ -49,7 +50,7 @@ export function Maintenance({ path }: Props) {
           columns={['title', 'purpose', 'nextDueOn', 'nextDueUsage', 'due', 'active']}
           actions={r => r.active && (
             <>
-              <button className="plain" onClick={() => setDoing(r)}>Mark done</button>
+              <button className="plain" onClick={() => setDoing(r)}>{t("Mark done")}</button>
               <Action plain confirm="Record this occurrence as missed?" run={() => api('POST', `${path}/maintenance-plans/${r.id}/miss`).then(reload)}>{t("Missed")}</Action>
             </>
           )} />
@@ -69,7 +70,7 @@ export function Maintenance({ path }: Props) {
         <Table rows={records.data} empty="No maintenance recorded." columns={['title', 'status', 'scheduledOn', 'completedAt', 'providerName', 'cost']} />
       </Card>
       <Card title="Usage readings" add={close => (
-        <Form submit="Add reading" fields={[{ name: 'unit', required: true }, { name: 'value', type: 'number', required: true }, { name: 'readAt', type: 'datetime' }]}
+        <Form submit="Add reading" fields={[{ name: 'unit', required: true, value: units() === 'IMPERIAL' ? 'miles' : 'km' }, { name: 'value', type: 'number', required: true }, { name: 'readAt', type: 'datetime' }]}
           onSubmit={async v => { await api('POST', `${path}/maintenance-readings`, v); reload(); close(); }} />
       )}>
         <Table rows={readings.data} empty="No readings." columns={['readAt', 'value', 'unit']} />
@@ -98,7 +99,7 @@ export function Repairs({ path, changed }: Props) {
       )}>
         <Table rows={list.data} empty="No repairs. Report a problem to start one."
           columns={['issue', 'status', 'verification', 'providerName', 'totalCost', 'reportedAt']}
-          actions={r => !r.fromPreviousOwner && <button className="plain" onClick={() => setOpen(r)}>Open</button>} />
+          actions={r => !r.fromPreviousOwner && <button className="plain" onClick={() => setOpen(r)}>{t("Open")}</button>} />
       </Card>
       {open && (
         <>
@@ -182,7 +183,7 @@ export function Sharing({ path, changed }: Props) {
       <Card title="QR codes" addLabel="New code" add={close => (
         <Form submit="Create code" fields={[
           { name: 'publicView', label: 'Anyone who scans it may see the fields ticked below', type: 'checkbox' },
-          { name: 'publicFields', type: 'multi', options: ['name', 'brand', 'model', 'category', 'condition', 'warranty'] },
+          { name: 'publicFields', type: 'multi', options: ['name', 'brand', 'model', 'category', 'condition', 'warranty', 'history'] },
           { name: 'expiresAt', label: 'Stops working on', type: 'datetime' },
         ]} onSubmit={async v => { await api('POST', `${path}/qr-codes`, v); codes.reload(); close(); }} />
       )}>

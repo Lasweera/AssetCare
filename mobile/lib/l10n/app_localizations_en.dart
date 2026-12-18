@@ -367,4 +367,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
+
+  @override
+  String get display => 'Display';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get accessibility => 'Accessibility';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get pushConsent => 'Send notifications through Google';
 }

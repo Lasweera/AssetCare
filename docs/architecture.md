@@ -84,21 +84,21 @@ Needs an account, credentials or an outside party:
 
 Not finished or not verified:
 
-- Sinhala and Tamil are drafts. Sentences built from values, some help text, server error messages and email are
-  English only.
+- Sinhala and Tamil are drafts. A few sentences built from values, and validation messages from the API, stay
+  English.
 - PDFs draw Sinhala and Tamil as outlines, so that text cannot be selected or searched.
 - Text recognition of photos is as good as the picture. Check every suggestion.
 - Browser tests cover sign-up, adding an asset and warranty, language, two-step sign-in and a wrong password only.
   The web has no unit tests.
-- Mobile: not tried on a real phone. The management screens need a connection. Records waiting to be sent are not
-  listed on the asset they belong to. The local database is not encrypted by the app. No release signing or store listing.
-- Uploads are not encrypted by the application. Scanning is off unless configured.
-- PDF reports list each row as text, not as a table.
-- Public QR pages do not show service history.
-- A previous owner cannot read their own records after a transfer. Export first.
-- The change log and webhook delivery history are never pruned.
-- Rate limits are held in memory. Use Redis before running a second instance.
+- Mobile: not tried on a real phone. The management screens need a connection. The phone's database is encrypted (SQLCipher), but copies of files
+  waiting to be uploaded are not. No release signing or store listing.
+- Scanning is off unless configured.
+- A previous owner reads their old records on the web only.
+- Date format and default workspace apply on the web only; units only set the default for a usage reading.
+- The audit log is never pruned.
+- Rate limits are held in memory unless `REDIS_URL` is set. Set it before running a second instance.
 
-## Still to do from Stage 1
+## Stage 1 documents
 
-User journeys, the Figma design system and an ERD drawing.
+[User journeys](user-journeys.md), [design system](design-system.md) and [database diagram](database.md). The design
+system is written down here rather than drawn in Figma.

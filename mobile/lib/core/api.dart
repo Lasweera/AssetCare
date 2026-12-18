@@ -1,3 +1,4 @@
+import 'dart:ui' show PlatformDispatcher;
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -52,7 +53,14 @@ class Api implements Remote {
       ..connectTimeout = const Duration(seconds: 10)
       ..receiveTimeout = const Duration(seconds: 30)
       ..validateStatus = (_) => true;
+    _dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      options.headers['Accept-Language'] = language();
+      handler.next(options);
+    }));
   }
+
+  /// The language the screens are shown in, so server messages match.
+  String Function() language = () => PlatformDispatcher.instance.locale.languageCode;
 
   final Dio _dio;
   final FlutterSecureStorage _storage;

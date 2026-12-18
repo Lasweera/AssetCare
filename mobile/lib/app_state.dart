@@ -1,4 +1,4 @@
-import 'dart:ui' show Locale;
+import 'dart:ui' show Locale, PlatformDispatcher;
 import 'dart:async';
 import 'dart:convert';
 
@@ -24,7 +24,8 @@ final dbProvider = Provider<AppDatabase>((ref) {
   ref.onDispose(db.close);
   return db;
 });
-final apiProvider = Provider<Api>((ref) => Api());
+final apiProvider = Provider<Api>((ref) => Api()
+  ..language = () => ref.read(languageProvider)?.languageCode ?? PlatformDispatcher.instance.locale.languageCode);
 /// The network as screens use it, so tests can stand in for it.
 final remoteProvider = Provider<Remote>((ref) => ref.watch(apiProvider));
 final syncProvider = Provider<SyncService>((ref) => SyncService(ref.watch(dbProvider), ref.watch(apiProvider)));
@@ -131,5 +132,25 @@ class LanguageChoice extends Notifier<Locale?> {
   Future<void> choose(String code) async {
     await ref.read(dbProvider).setMeta('language', code);
     state = code.isEmpty ? null : Locale(code);
+  }
+}
+
+/// Theme, text size and motion, as last chosen for this account on this phone.
+final displayProvider = NotifierProvider<DisplayChoice, ({String theme, bool largeText, bool reducedMotion})>(
+    DisplayChoice.new);
+
+class DisplayChoice extends Notifier<({String theme, bool largeText, bool reducedMotion})> {
+  @override
+  ({String theme, bool largeText, bool reducedMotion}) build() {
+    ref.read(dbProvider).meta('display').then((saved) {
+      final parts = (saved ?? '').split(',');
+      if (parts.length == 3) state = (theme: parts[0], largeText: parts[1] == 'true', reducedMotion: parts[2] == 'true');
+    });
+    return (theme: 'SYSTEM', largeText: false, reducedMotion: false);
+  }
+
+  Future<void> choose(String theme, bool largeText, bool reducedMotion) async {
+    await ref.read(dbProvider).setMeta('display', '$theme,$largeText,$reducedMotion');
+    state = (theme: theme, largeText: largeText, reducedMotion: reducedMotion);
   }
 }

@@ -4,16 +4,17 @@ import { t } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { Action, Card, Table, useLoad } from '@/lib/ui';
 import { useWorkspace } from '../layout';
+import { PastAssets } from './past';
 
 /** Things other people want to give you. They join the workspace selected on the left. */
 export default function Incoming() {
-  const { ws, reload } = useWorkspace();
+  const { ws, base, reload } = useWorkspace();
   const transfers = useLoad(`/transfers`);
   const handovers = useLoad(`/handovers`);
   return (
     <>
       <h1>{t("Incoming")}</h1>
-      <p>Anything you accept goes into <b>{ws.name}</b>.</p>
+      <p>{t("Anything you accept goes into")} <b>{ws.name}</b></p>
       <Card title="Ownership transfers">
         <Table rows={transfers.data} empty="No transfers waiting." columns={['assetName', 'brand', 'model', 'senderName', 'senderEmail', 'share', 'expiresAt']}
           actions={r => (
@@ -32,6 +33,7 @@ export default function Incoming() {
             </>
           )} />
       </Card>
+      <PastAssets base={base} />
     </>
   );
 }

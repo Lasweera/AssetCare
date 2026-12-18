@@ -69,22 +69,7 @@ public final class Pdf {
                             stream = new PDPageContentStream(document, page);
                             y = top;
                         }
-                        var x = margin;
-                        for (var run : runs(part)) {
-                            if (run.script() == Script.LATIN) {
-                                var safe = printable(run.text(), font);
-                                stream.beginText();
-                                stream.setFont(font, line.size());
-                                stream.newLineAtOffset(x, y);
-                                stream.showText(safe);
-                                stream.endText();
-                                x += font.getStringWidth(safe) / 1000 * line.size();
-                            } else {
-                                var glyphs = shape(run, line);
-                                draw(stream, glyphs, x, y);
-                                x += (float) glyphs.getGlyphPosition(glyphs.getNumGlyphs()).getX();
-                            }
-                        }
+                        show(stream, part, font, line, margin, y);
                         y -= line.size() * 1.5f;
                     }
                 }
@@ -95,6 +80,125 @@ public final class Pdf {
             return out.toByteArray();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    /** A landscape table: a title, a header repeated on every page, and cells that wrap. */
+    public static byte[] table(String title, String subtitle, List<String> columns, List<List<String>> rows) {
+        var regular = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+        var bold = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
+        var page = new PDRectangle(PDRectangle.A4.getHeight(), PDRectangle.A4.getWidth());
+        var margin = 36f;
+        var padding = 3f;
+        var head = new Line("", true, 8);
+        var body = new Line("", false, 8);
+        try (var document = new PDDocument(); var out = new ByteArrayOutputStream()) {
+            var widths = widths(columns, rows, page.getWidth() - 2 * margin, regular, bold, body, padding);
+            PDPageContentStream stream = null;
+            var y = 0f;
+            try {
+                for (var i = 0; i < Math.max(rows.size(), 1); i++) {
+                    var cells = rows.isEmpty() ? null : cells(rows.get(i), widths, regular, body, padding);
+                    var height = cells == null ? 0 : height(cells);
+                    if (stream == null || y - height < margin) {
+                        if (stream != null) stream.close();
+                        var next = new PDPage(page);
+                        document.addPage(next);
+                        stream = new PDPageContentStream(document, next);
+                        y = page.getHeight() - margin;
+                        if (document.getNumberOfPages() == 1) {
+                            show(stream, title, bold, new Line(title, true, 16), margin, y);
+                            y -= 18;
+                            show(stream, subtitle, regular, new Line(subtitle, false, 9), margin, y);
+                            y -= 20;
+                        }
+                        var header = cells(columns, widths, bold, head, padding);
+                        row(stream, header, widths, bold, head, margin, y, padding);
+                        y -= height(header);
+                    }
+                    if (cells != null) {
+                        row(stream, cells, widths, regular, body, margin, y, padding);
+                        y -= height;
+                    }
+                }
+            } finally {
+                if (stream != null) stream.close();
+            }
+            document.save(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Each column gets room for its longest entry, shrunk evenly when the page is too narrow. */
+    private static float[] widths(List<String> columns, List<List<String>> rows, float available, PDFont regular,
+            PDFont bold, Line line, float padding) throws IOException {
+        var widths = new float[columns.size()];
+        var total = 0f;
+        for (var i = 0; i < widths.length; i++) {
+            var widest = width(columns.get(i), bold, line);
+            for (var row : rows) widest = Math.max(widest, width(clean(row.get(i)), regular, line));
+            widths[i] = Math.min(widest, 180) + 2 * padding;
+            total += widths[i];
+        }
+        for (var i = 0; i < widths.length; i++) widths[i] *= available / total;
+        return widths;
+    }
+
+    private static List<List<String>> cells(List<String> row, float[] widths, PDFont font, Line line, float padding)
+            throws IOException {
+        var cells = new ArrayList<List<String>>();
+        for (var i = 0; i < widths.length; i++) {
+            var wrapped = wrap(clean(row.get(i)), font, line, Math.max(widths[i] - 2 * padding, 12));
+            // A very long note must not push one row past the end of a page.
+            cells.add(wrapped.size() > 12 ? wrapped.subList(0, 12) : wrapped);
+        }
+        return cells;
+    }
+
+    private static String clean(String text) {
+        return text == null ? "" : text.replaceAll("\\s+", " ").strip();
+    }
+
+    private static float height(List<List<String>> cells) {
+        return cells.stream().mapToInt(List::size).max().orElse(1) * 10f + 5;
+    }
+
+    private static void row(PDPageContentStream stream, List<List<String>> cells, float[] widths, PDFont font,
+            Line line, float left, float top, float padding) throws IOException {
+        var x = left;
+        for (var i = 0; i < widths.length; i++) {
+            var y = top - 9;
+            for (var part : cells.get(i)) {
+                show(stream, part, font, line, x + padding, y);
+                y -= 10;
+            }
+            x += widths[i];
+        }
+        var bottom = top - height(cells);
+        stream.setLineWidth(0.4f);
+        stream.moveTo(left, bottom);
+        stream.lineTo(x, bottom);
+        stream.stroke();
+    }
+
+    private static void show(PDPageContentStream stream, String text, PDFont font, Line line, float x, float y)
+            throws IOException {
+        for (var run : runs(text)) {
+            if (run.script() == Script.LATIN) {
+                var safe = printable(run.text(), font);
+                stream.beginText();
+                stream.setFont(font, line.size());
+                stream.newLineAtOffset(x, y);
+                stream.showText(safe);
+                stream.endText();
+                x += font.getStringWidth(safe) / 1000 * line.size();
+            } else {
+                var glyphs = shape(run, line);
+                draw(stream, glyphs, x, y);
+                x += (float) glyphs.getGlyphPosition(glyphs.getNumGlyphs()).getX();
+            }
         }
     }
 

@@ -117,5 +117,10 @@
   "daysAhead": "Remind me this many days ahead",
   "showInApp": "Show in the app",
   "sendByEmail": "Send by email",
-  "language": "Language"
+  "language": "Language",
+  "display": "Display",
+  "theme": "Theme",
+  "accessibility": "Accessibility",
+  "privacy": "Privacy",
+  "pushConsent": "Send notifications through Google"
 }

@@ -24,7 +24,7 @@ export function refresh(): Promise<boolean> {
 
 export async function request(method: string, path: string, body?: unknown): Promise<Response> {
   const send = () => {
-    const headers: Record<string, string> = { 'X-Client': 'web' };
+    const headers: Record<string, string> = { 'X-Client': 'web', 'Accept-Language': document.documentElement.lang || 'en' };
     if (token) headers.Authorization = `Bearer ${token}`;
     const form = body instanceof FormData;
     if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
@@ -69,6 +69,12 @@ export async function download(path: string, method = 'GET', body?: unknown) {
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Lets the browser fetch a file itself, through a link that expires after a minute. */
+export async function downloadLink(path: string) {
+  const { url } = await api<{ url: string }>('GET', path);
+  location.assign(url);
 }
 
 export async function blobUrl(path: string) {

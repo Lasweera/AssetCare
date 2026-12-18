@@ -1,5 +1,7 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
+import 'db_file.dart';
 
 part 'db.g.dart';
 
@@ -55,7 +57,7 @@ class Settings extends Table {
 
 @DriftDatabase(tables: [CachedAssets, Outbox, Settings])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'assetcare'));
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? openOnThisPhone());
 
   @override
   int get schemaVersion => 1;
@@ -66,7 +68,16 @@ class AppDatabase extends _$AppDatabase {
   Future<void> setMeta(String key, String value) =>
       into(settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 
+  /// The copy kept of a file waiting to be uploaded is not needed once its entry goes.
+  static Future<void> dropCopies(Iterable<OutboxData> gone) async {
+    for (final path in gone.map((o) => o.filePath).nonNulls) {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    }
+  }
+
   Future<void> wipe() => transaction(() async {
+        await dropCopies(await select(outbox).get());
         await delete(cachedAssets).go();
         await delete(outbox).go();
         await delete(settings).go();

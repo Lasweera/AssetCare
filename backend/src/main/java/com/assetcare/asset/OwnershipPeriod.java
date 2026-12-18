@@ -15,6 +15,7 @@ public class OwnershipPeriod {
     private Instant startedAt = Instant.now();
     private Instant endedAt;
     private UUID transferId;
+    private String assetName;
 
     protected OwnershipPeriod() {}
 
@@ -24,8 +25,13 @@ public class OwnershipPeriod {
         this.transferId = transferId;
     }
 
-    void end() { endedAt = Instant.now(); }
+    void end(String name) {
+        endedAt = Instant.now();
+        assetName = name;
+    }
 
+    public UUID getAssetId() { return assetId; }
+    public String getAssetName() { return assetName; }
     public UUID getWorkspaceId() { return workspaceId; }
     public Instant getStartedAt() { return startedAt; }
     public Instant getEndedAt() { return endedAt; }

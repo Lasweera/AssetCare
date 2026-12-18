@@ -140,7 +140,7 @@ class TransferService {
             custody.release(assetId);
             asset.transferTo(targetWorkspaceId, keepCategory);
             qrCodes.makeAllPrivate(assetId);
-            ownership.start(assetId, targetWorkspaceId, transferId);
+            ownership.start(assetId, targetWorkspaceId, transferId, asset.getName());
             timeline.add(asset, user.id(), "ownership.transferred", "Ownership transferred", transferId);
             audit.save(AuditLog.of("transfer.sent", initiator).workspace(from).target(transferId));
             audit.save(AuditLog.of("transfer.accepted", user.id()).workspace(targetWorkspaceId).target(transferId));

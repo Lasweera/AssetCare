@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 /** A directory on this machine. Set app.s3.endpoint to use an object store instead. */
 @Component
 @ConditionalOnExpression("'${app.s3.endpoint:}'.isBlank()")
-class LocalFileStorage implements FileStorage {
+class LocalFileStorage implements RawStorage {
     private final Path root;
 
     LocalFileStorage(AppProperties properties) {

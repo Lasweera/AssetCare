@@ -57,7 +57,7 @@ export default function Assets() {
           setQuery(next);
           setPage(0);
         }}>
-          {query && <button type="button" className="plain" onClick={() => setQuery('')}>Clear</button>}
+          {query && <button type="button" className="plain" onClick={() => setQuery('')}>{t("Clear")}</button>}
         </Form>
       </Card>
       <Failed error={list.error} />
@@ -74,7 +74,7 @@ export default function Assets() {
       ]} />
       {list.data && list.data.total > list.data.size && (
         <div className="bar">
-          <button className="plain" disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>
+          <button className="plain" disabled={!page} onClick={() => setPage(page - 1)}>{t("Previous")}</button>
           <span>Page {page + 1} of {Math.ceil(list.data.total / list.data.size)}</span>
           <button className="plain" disabled={(page + 1) * list.data.size >= list.data.total} onClick={() => setPage(page + 1)}>Next</button>
         </div>

@@ -97,7 +97,7 @@ function Timeline({ path }: { path: string }) {
         columns={[['When', r => words(r.occurredAt)], ['What happened', r => r.summary], 'verification', 'source']} />
       {data && data.total > data.size && (
         <div className="bar">
-          <button className="plain" disabled={!page} onClick={() => setPage(page - 1)}>Newer</button>
+          <button className="plain" disabled={!page} onClick={() => setPage(page - 1)}>{t("Newer")}</button>
           <button className="plain" disabled={(page + 1) * data.size >= data.total} onClick={() => setPage(page + 1)}>Older</button>
         </div>
       )}

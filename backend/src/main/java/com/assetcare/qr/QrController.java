@@ -35,11 +35,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/workspaces/{workspaceId}/assets/{assetId}/qr-codes")
 class QrController {
     /** The only fields a public passport can ever show. */
-    static final Set<String> SHAREABLE = Set.of("name", "brand", "model", "category", "condition", "warranty");
+    static final Set<String> SHAREABLE = Set.of("name", "brand", "model", "category", "condition", "warranty",
+            "history");
 
     record ShareRequest(
             @NotNull Boolean publicView,
-            @Size(max = 6) List<@NotNull String> publicFields,
+            @Size(max = 7) List<@NotNull String> publicFields,
             @Future Instant expiresAt) {
         ShareRequest {
             publicFields = publicFields == null ? List.of() : publicFields;

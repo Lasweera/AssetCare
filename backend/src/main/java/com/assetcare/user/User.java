@@ -33,6 +33,12 @@ public class User {
     private String currency = "LKR";
 
     private String timeZone = "Asia/Colombo";
+    private String dateFormat = "AUTO";
+    private String units = "METRIC";
+    private String theme = "SYSTEM";
+    private boolean largeText;
+    private boolean reducedMotion;
+    private UUID defaultWorkspaceId;
     @CreationTimestamp private Instant createdAt;
     @UpdateTimestamp private Instant updatedAt;
 
@@ -52,6 +58,24 @@ public class User {
     public String getLanguage() { return language; }
     public String getCurrency() { return currency; }
     public String getTimeZone() { return timeZone; }
+    public String getDateFormat() { return dateFormat; }
+    public String getUnits() { return units; }
+    public String getTheme() { return theme; }
+    public boolean isLargeText() { return largeText; }
+    public boolean isReducedMotion() { return reducedMotion; }
+    public UUID getDefaultWorkspaceId() { return defaultWorkspaceId; }
+
+    /** Null leaves a preference unchanged. */
+    public void updateDisplay(String dateFormat, String units, String theme, Boolean largeText,
+            Boolean reducedMotion, UUID defaultWorkspaceId) {
+        if (dateFormat != null) this.dateFormat = dateFormat;
+        if (units != null) this.units = units;
+        if (theme != null) this.theme = theme;
+        if (largeText != null) this.largeText = largeText;
+        if (reducedMotion != null) this.reducedMotion = reducedMotion;
+        if (defaultWorkspaceId != null) this.defaultWorkspaceId = defaultWorkspaceId;
+    }
+
     public Instant getCreatedAt() { return createdAt; }
     public boolean isEmailVerified() { return emailVerifiedAt != null; }
 

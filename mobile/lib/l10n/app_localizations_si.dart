@@ -368,4 +368,19 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get language => 'භාෂාව';
+
+  @override
+  String get display => 'දර්ශනය';
+
+  @override
+  String get theme => 'තේමාව';
+
+  @override
+  String get accessibility => 'ප්‍රවේශ්‍යතාව';
+
+  @override
+  String get privacy => 'පෞද්ගලිකත්වය';
+
+  @override
+  String get pushConsent => 'Google හරහා දැනුම්දීම් යවන්න';
 }

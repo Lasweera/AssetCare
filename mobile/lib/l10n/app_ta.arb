@@ -117,5 +117,10 @@
   "daysAhead": "இத்தனை நாட்களுக்கு முன் நினைவூட்டு",
   "showInApp": "செயலியில் காட்டு",
   "sendByEmail": "மின்னஞ்சலில் அனுப்பு",
-  "language": "மொழி"
+  "language": "மொழி",
+  "display": "காட்சி",
+  "theme": "தோற்றம்",
+  "accessibility": "அணுகல்தன்மை",
+  "privacy": "தனியுரிமை",
+  "pushConsent": "Google வழியாக அறிவிப்புகளை அனுப்பு"
 }
