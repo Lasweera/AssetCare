@@ -43,7 +43,7 @@ export default function App({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     refresh().then(ok => {
       // 403 means an administrator who still has to turn on two-step sign-in.
-      if (ok) api('GET', '/admin/overview').then(() => setAdmin(true), e => setAdmin(e.status === 403));
+      if (ok) api('GET', '/admin/me').then(() => setAdmin(true), e => setAdmin(e.status === 403));
       // Said on screen, rather than leaving "Loading" there for ever.
       if (ok) return load().catch(e => setFailed(e.message));
       // Come back to the emailed link after signing in.

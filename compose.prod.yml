@@ -26,6 +26,7 @@ services:
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
       DATA_KEY: ${DATA_KEY:?}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      SUPPORT_EMAILS: ${SUPPORT_EMAILS:-}
       # "redis://redis:6379" with COMPOSE_PROFILES=redis.
       REDIS_URL: ${REDIS_URL:-}
       # "clamav" with COMPOSE_PROFILES=scan.

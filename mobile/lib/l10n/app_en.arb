@@ -192,5 +192,12 @@
   "quietTo": "Until hour",
   "automaticReading": "Automatic reading",
   "openToYou": "Open to you",
-  "onlyPhotos": "Or only these photographs"
+  "onlyPhotos": "Or only these photographs",
+  "helpReports": "Help and reports",
+  "askOrReport": "Ask or report",
+  "needHelp": "I need help",
+  "notHere": "Something should not be here",
+  "aboutWhat": "About",
+  "subject": "Subject",
+  "message": "Message"
 }

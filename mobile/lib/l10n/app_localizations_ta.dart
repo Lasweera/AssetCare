@@ -597,4 +597,25 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onlyPhotos => 'அல்லது இந்தப் படங்கள் மட்டும்';
+
+  @override
+  String get helpReports => 'உதவி மற்றும் புகார்கள்';
+
+  @override
+  String get askOrReport => 'கேள் அல்லது புகாரளி';
+
+  @override
+  String get needHelp => 'எனக்கு உதவி தேவை';
+
+  @override
+  String get notHere => 'இங்கு இருக்கக்கூடாத ஒன்று உள்ளது';
+
+  @override
+  String get aboutWhat => 'பற்றி';
+
+  @override
+  String get subject => 'பொருள்';
+
+  @override
+  String get message => 'செய்தி';
 }

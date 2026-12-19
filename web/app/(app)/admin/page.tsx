@@ -4,8 +4,17 @@ import { t } from '@/lib/i18n';
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { Action, Card, Failed, Form, Table, useLoad, words } from '@/lib/ui';
+import { Requests, Running } from './operations';
 
 export default function Admin() {
+  const me = useLoad<{ role: string }>('/admin/me');
+  if (!me.data) return <><h1>{t("Administration")}</h1><Failed error={me.error} /></>;
+  // Support staff see the requests and nothing else.
+  if (me.data.role === 'SUPPORT') return <><h1>{t("Administration")}</h1><Requests /></>;
+  return <Everything />;
+}
+
+function Everything() {
   const [q, setQ] = useState('');
   const [page, setPage] = useState(0);
   const overview = useLoad('/admin/overview');
@@ -54,6 +63,8 @@ export default function Admin() {
           setChecking(undefined); checks.reload(); events.reload();
         }} />}
       </Card>
+      <Requests canUnpublish />
+      <Running />
       <Card title="Recent sign-in and administration events">
         <Table rows={events.data} empty="Nothing yet." columns={['at', 'action', 'actor', 'ip']} />
       </Card>

@@ -2,38 +2,12 @@ package com.assetcare;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.nio.ByteBuffer;
 import java.util.Map;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /** An administrator checks a provider, and the owner's records then say so. Also the new reminders. */
 class ProviderCheckApiTest extends ApiTestSupport {
-    private JsonNode ok(Tokens who, String method, String path, Object body) {
-        var reply = call(method, path, who.access(), body);
-        assertThat(reply.status()).as(method + " " + path + " " + reply.raw().body()).isIn(200, 201, 204);
-        return reply.body();
-    }
-
-    /** Administration needs two-step sign-in. */
-    private void enableTwoStep(Tokens who) throws Exception {
-        var secret = ok(who, "POST", "/auth/mfa/setup", Map.of("password", PASSWORD)).get("secret").asString();
-        var alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-        var bits = new StringBuilder();
-        for (var c : secret.toCharArray()) {
-            bits.append(String.format("%5s", Integer.toBinaryString(alphabet.indexOf(c))).replace(' ', '0'));
-        }
-        var key = new byte[bits.length() / 8];
-        for (var i = 0; i < key.length; i++) key[i] = (byte) Integer.parseInt(bits.substring(i * 8, i * 8 + 8), 2);
-        var mac = Mac.getInstance("HmacSHA1");
-        mac.init(new SecretKeySpec(key, "HmacSHA1"));
-        var hash = mac.doFinal(ByteBuffer.allocate(8).putLong(System.currentTimeMillis() / 30_000).array());
-        var value = ByteBuffer.wrap(hash, hash[hash.length - 1] & 15, 4).getInt() & 0x7fffffff;
-        ok(who, "POST", "/auth/mfa/enable", Map.of("code", "%06d".formatted(value % 1_000_000)));
-    }
-
     @Test
     void aCheckedProviderShowsOnTheRecordAndRemindersArrive() throws Exception {
         var admin = signUp("admin@example.test");

@@ -593,4 +593,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onlyPhotos => 'Or only these photographs';
+
+  @override
+  String get helpReports => 'Help and reports';
+
+  @override
+  String get askOrReport => 'Ask or report';
+
+  @override
+  String get needHelp => 'I need help';
+
+  @override
+  String get notHere => 'Something should not be here';
+
+  @override
+  String get aboutWhat => 'About';
+
+  @override
+  String get subject => 'Subject';
+
+  @override
+  String get message => 'Message';
 }

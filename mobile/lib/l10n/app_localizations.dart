@@ -1257,6 +1257,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Or only these photographs'**
   String get onlyPhotos;
+
+  /// No description provided for @helpReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and reports'**
+  String get helpReports;
+
+  /// No description provided for @askOrReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask or report'**
+  String get askOrReport;
+
+  /// No description provided for @needHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'I need help'**
+  String get needHelp;
+
+  /// No description provided for @notHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Something should not be here'**
+  String get notHere;
+
+  /// No description provided for @aboutWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutWhat;
+
+  /// No description provided for @subject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get subject;
+
+  /// No description provided for @message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get message;
 }
 
 class _AppLocalizationsDelegate

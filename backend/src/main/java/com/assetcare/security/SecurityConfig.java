@@ -55,10 +55,11 @@ class SecurityConfig {
                 "register", "resend-verification", "verify-email", "login",
                 "refresh", "forgot-password", "reset-password" })
                 .map(name -> (RequestMatcher) paths.matcher(HttpMethod.POST, "/api/v1/auth/" + name));
+        var reports = java.util.stream.Stream.of((RequestMatcher) paths.matcher(HttpMethod.POST, "/api/v1/public/passports/{token}/report"));
         var reads = Arrays.stream(new String[] {
                 "/api/v1/health", "/actuator/**", "/api/v1/public/**", "/api/docs", "/api/docs-json", "/api/docs-json/**", "/api/swagger-ui/**" })
                 .map(path -> (RequestMatcher) paths.matcher(HttpMethod.GET, path));
-        return new OrRequestMatcher(java.util.stream.Stream.concat(posts, reads).toList());
+        return new OrRequestMatcher(java.util.stream.Stream.of(posts, reads, reports).flatMap(s -> s).toList());
     }
 
     @Bean

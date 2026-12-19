@@ -43,9 +43,12 @@ integrations (24), and SMS (22.2) are cancelled. Hosting, iOS, Google Play and t
 
 ## Operations and quality
 
-- [ ] Administration: abuse reports, support requests, platform categories, integrations, notification monitoring (36)
-- [ ] Product usage measures (37)
-- [ ] Phone widget and integration tests, web component tests (33)
+- [x] Administration: abuse reports, support requests, platform categories, integrations, notification monitoring (36).
+  Support staff (`SUPPORT_EMAILS`) see only the requests. System health stays on `/actuator`, not on the screen.
+- [x] Product usage measures (37): totals only, on the administration screen. Server errors, phone changes and
+  refused uploads are counted as the server sees them.
+- [x] Phone widget and integration tests, web component tests (33). The web screens are tested in a browser against a
+  stand-in server (`web/e2e/ui.spec.ts`), not with a separate component test library.
 
 ## Recommended libraries not used (26)
 

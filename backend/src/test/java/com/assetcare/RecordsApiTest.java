@@ -11,11 +11,6 @@ import tools.jackson.databind.JsonNode;
 class RecordsApiTest extends ApiTestSupport {
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0, 0, 0, 0};
 
-    private JsonNode ok(Tokens who, String method, String path, Object body) {
-        var reply = call(method, path, who.access(), body);
-        assertThat(reply.status()).as(method + " " + path + " " + reply.raw().body()).isIn(200, 201, 204);
-        return reply.body();
-    }
 
     private int status(Tokens who, String method, String path, Object body) {
         return call(method, path, who.access(), body).status();

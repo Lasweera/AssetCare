@@ -594,4 +594,25 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get onlyPhotos => 'නැතහොත් මේ ඡායාරූප පමණක්';
+
+  @override
+  String get helpReports => 'උදව් සහ වාර්තා';
+
+  @override
+  String get askOrReport => 'විමසන්න හෝ වාර්තා කරන්න';
+
+  @override
+  String get needHelp => 'මට උදව් අවශ්‍යයි';
+
+  @override
+  String get notHere => 'මෙහි නොතිබිය යුතු දෙයක් ඇත';
+
+  @override
+  String get aboutWhat => 'පිළිබඳව';
+
+  @override
+  String get subject => 'මාතෘකාව';
+
+  @override
+  String get message => 'පණිවිඩය';
 }

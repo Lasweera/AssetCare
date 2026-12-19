@@ -89,6 +89,7 @@ Each is off until configured (names as in `backend/.env`; see `compose.prod.yml`
 | Reading photos and scans (Tesseract; on in the Docker image) | `OCR_COMMAND`, `OCR_LANGUAGES` |
 | Request limits shared between instances (Redis) | `REDIS_URL` |
 | Platform administrators (they must turn on two-step sign-in) | `ADMIN_EMAILS` |
+| Support staff, who only answer requests and reports | `SUPPORT_EMAILS` |
 | Android push notifications | `FCM_CREDENTIALS` and the app build values below |
 
 `docker compose --profile full up -d` starts ClamAV and SeaweedFS for development.
@@ -110,6 +111,7 @@ Edit `i18n/translations.txt`, then run `node i18n/build.mjs` and `flutter gen-l1
 ```
 
 These tests wipe the `assetcare_test` database. Run `flutter test` in `mobile/`.
+With an emulator running, `flutter test integration_test` there runs the app end to end against a stand-in server.
 
 Browser tests need the API running (start it with `--app.auth-rate-limit=1000 --app.rate-limit=10000`) and a built web app. In `web/`,
 run `npm run build`, then `npm run e2e`. Set `PW_CHANNEL=msedge` to use an installed Edge instead of downloading Chromium.

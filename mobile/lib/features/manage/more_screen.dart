@@ -8,6 +8,7 @@ import '../more/sync_screen.dart';
 import 'asset_records.dart';
 import 'care_screens.dart';
 import 'documents_screen.dart';
+import 'help_screen.dart';
 import 'resource_screen.dart';
 import 'workspace_screens.dart';
 
@@ -148,6 +149,7 @@ class MoreScreen extends ConsumerWidget {
       (Icons.contrast, t.display, appearance),
       (Icons.privacy_tip, t.privacy, privacy),
       (Icons.devices, t.signedInDevices, () => open(context, devicesScreen(context))),
+      (Icons.help_outline, t.helpReports, () => open(context, helpScreen(context))),
     ];
 
     return Scaffold(

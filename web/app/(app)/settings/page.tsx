@@ -9,6 +9,7 @@ import { useWorkspace } from '../layout';
 import { applyPrefs } from '@/lib/prefs';
 import { TwoStep } from './two-step';
 import { Categories, MemberAccess, Statuses } from './register';
+import { Help } from './help';
 
 const roles = ['OWNER', 'ADMIN', 'MANAGER', 'STAFF', 'MEMBER'];
 const topics = ['asset', 'purchase', 'warranty', 'claim', 'document', 'maintenance', 'repair', 'inspection', 'component', 'assignment', 'movement', 'ownership'];
@@ -130,6 +131,7 @@ export default function Settings() {
           router.replace('/login');
         }} />
       </Card>
+      <Help />
     </>
   );
 }
