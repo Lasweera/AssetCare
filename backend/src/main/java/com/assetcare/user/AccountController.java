@@ -54,7 +54,7 @@ class AccountController {
         data.put("exportedAt", Instant.now().toString());
         data.put("profile", rows("""
                 select email, display_name, language, currency, time_zone, date_format, units, theme, large_text,
-                    reduced_motion, created_at::text from users
+                    reduced_motion, home_layout, created_at::text from users
                 where id = ?""", user));
         data.put("workspaces", rows("""
                 select w.id, w.name, w.type::text, m.role::text from workspace_member m
@@ -63,6 +63,8 @@ class AccountController {
                 select a.id, a.workspace_id, a.name, a.brand, a.model, a.serial_number from asset a
                 join workspace_member m on m.workspace_id = a.workspace_id
                 where m.user_id = ? and m.role = 'OWNER'""", user));
+        data.put("openedAssets", rows("""
+                select asset_id, views, last_viewed_at::text from asset_view where user_id = ?""", user));
         data.put("consents", rows("""
                 select purpose, granted, recorded_at::text from user_consent where user_id = ? order by id""", user));
         data.put("sessions", rows("""
@@ -109,6 +111,7 @@ class AccountController {
                 "delete from idempotency_key where user_id = ?",
                 "delete from notification where user_id = ?",
                 "delete from saved_filter where user_id = ?",
+                "delete from asset_view where user_id = ?",
                 "update api_key set revoked_at = now() where created_by_id = ? and revoked_at is null",
                 // Outside addresses must not keep receiving events from a workspace nobody can see.
                 """

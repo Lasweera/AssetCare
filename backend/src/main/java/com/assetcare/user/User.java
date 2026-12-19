@@ -39,6 +39,7 @@ public class User {
     private boolean largeText;
     private boolean reducedMotion;
     private UUID defaultWorkspaceId;
+    private String homeLayout;
     @CreationTimestamp private Instant createdAt;
     @UpdateTimestamp private Instant updatedAt;
 
@@ -64,6 +65,12 @@ public class User {
     public boolean isLargeText() { return largeText; }
     public boolean isReducedMotion() { return reducedMotion; }
     public UUID getDefaultWorkspaceId() { return defaultWorkspaceId; }
+
+    public String getHomeLayout() { return homeLayout; }
+
+    public void arrangeHome(String layout) {
+        if (layout != null) homeLayout = layout;
+    }
 
     /** Null leaves a preference unchanged. */
     public void updateDisplay(String dateFormat, String units, String theme, Boolean largeText,

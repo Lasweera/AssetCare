@@ -27,7 +27,7 @@ class HomeController {
     record Cost(String currency, BigDecimal total) {}
 
     record Home(int activeWarranties, int overdueMaintenance, List<Item> approvals, List<Item> transfers,
-            List<Activity> activity, List<Item> added, List<Item> updated, List<Cost> ownershipCost) {}
+            List<Activity> activity, List<Item> added, List<Item> updated, List<Item> frequent, List<Cost> ownershipCost) {}
 
     record WarrantyRow(UUID id, UUID assetId, String assetName, String name, String provider, String type,
             LocalDate endsOn, String state) {}
@@ -75,11 +75,19 @@ class HomeController {
                 select id as asset_id, name as asset_name, brand as detail from asset
                 where workspace_id = :ws and archived_at is null and updated_at > created_at
                 order by updated_at desc limit 5""", workspaceId);
+        // This person's own habits, not the workspace's.
+        var frequent = db.sql("""
+                select a.id as asset_id, a.name as asset_name, a.brand as detail
+                from asset_view v join asset a on a.id = v.asset_id
+                where v.user_id = :user and a.workspace_id = :ws and a.archived_at is null
+                    and v.last_viewed_at > now() - interval '90 days'
+                order by v.views desc, v.last_viewed_at desc limit 5""")
+                .param("user", user.id()).param("ws", workspaceId).query(Item.class).list();
         var cost = db.sql("""
                 select currency, sum(amount) as total from cost_line where workspace_id = :ws and not estimate
                 group by currency order by currency""")
                 .param("ws", workspaceId).query(Cost.class).list();
-        return new Home(active, overdue, approvals, transfers, activity, added, updated, cost);
+        return new Home(active, overdue, approvals, transfers, activity, added, updated, frequent, cost);
     }
 
     /** Every warranty the workspace can see, those ending soonest first. */

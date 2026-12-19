@@ -92,3 +92,7 @@ th { font-size: .8rem; color: var(--muted); }
 /* The themed link colour must not reach the dark sidebar. */
 :root[data-theme] .side a { color: #dbe4f0; }
 :root[data-theme] .side a[aria-current] { color: #fff; }
+
+.arrange { list-style: none; padding: 0; }
+.arrange li { display: flex; gap: .5rem; align-items: center; margin-bottom: .25rem; }
+.arrange label { flex: 1; }

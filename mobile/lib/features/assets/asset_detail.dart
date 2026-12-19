@@ -20,6 +20,17 @@ import '../manage/documents_screen.dart';
 import '../manage/resource_screen.dart';
 import 'asset_fields.dart';
 
+/// Tells the server this asset was opened, once per visit, for the frequently opened list.
+final _openedProvider = FutureProvider.autoDispose.family<void, (String, String)>((ref, at) async {
+  try {
+    await ref.read(remoteProvider).json('POST', '/workspaces/${at.$1}/assets/${at.$2}/opened');
+  } on Offline {
+    // Not worth queueing.
+  } on ApiError {
+    // Such as an asset the server does not have yet.
+  }
+});
+
 class AssetDetail extends ConsumerWidget {
   const AssetDetail(this.id, {super.key});
   final String id;
@@ -31,6 +42,7 @@ class AssetDetail extends ConsumerWidget {
     final row = matching.first;
     final asset = jsonDecode(row.data) as Map<String, dynamic>;
     final workspace = row.workspaceId;
+    ref.watch(_openedProvider((workspace, id)));
     final queued = [...(ref.watch(queueProvider).value ?? const []).where((op) => op.assetId == id)];
     final pending = queued.isNotEmpty;
     final t = context.t;

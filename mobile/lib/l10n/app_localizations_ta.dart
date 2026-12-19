@@ -618,4 +618,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get message => 'செய்தி';
+
+  @override
+  String get arrangeHome => 'முகப்பை ஒழுங்கமை';
+
+  @override
+  String get frequentlyOpened => 'அடிக்கடி திறப்பவை';
+
+  @override
+  String get nothingOpened => 'இன்னும் எதுவும் திறக்கப்படவில்லை.';
 }

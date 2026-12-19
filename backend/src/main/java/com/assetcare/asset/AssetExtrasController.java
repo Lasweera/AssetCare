@@ -59,6 +59,18 @@ class AssetExtrasController {
         this.catalog = catalog;
     }
 
+    /** Counted so the person's home screen can offer what they open most. Nobody else sees it. */
+    @org.springframework.web.bind.annotation.PostMapping("/assets/{assetId}/opened")
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    void opened(@AuthenticationPrincipal AuthUser user, @PathVariable UUID workspaceId, @PathVariable UUID assetId) {
+        assets.require(user.id(), workspaceId, assetId, com.assetcare.workspace.Permission.READ_ASSETS);
+        db.sql("""
+                insert into asset_view (user_id, asset_id) values (?, ?)
+                on conflict (user_id, asset_id) do update
+                set views = asset_view.views + 1, last_viewed_at = now()""")
+                .params(user.id(), assetId).update();
+    }
+
     record Product(String brand, String manufacturer, String model, UUID categoryId, String source) {}
 
     /** Suggestions from what this workspace has already registered. Nothing is looked up elsewhere. */

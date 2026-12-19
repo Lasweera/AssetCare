@@ -1299,6 +1299,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message'**
   String get message;
+
+  /// No description provided for @arrangeHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange home'**
+  String get arrangeHome;
+
+  /// No description provided for @frequentlyOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently opened'**
+  String get frequentlyOpened;
+
+  /// No description provided for @nothingOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing opened yet.'**
+  String get nothingOpened;
 }
 
 class _AppLocalizationsDelegate

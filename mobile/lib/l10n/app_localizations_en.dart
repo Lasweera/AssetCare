@@ -614,4 +614,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get message => 'Message';
+
+  @override
+  String get arrangeHome => 'Arrange home';
+
+  @override
+  String get frequentlyOpened => 'Frequently opened';
+
+  @override
+  String get nothingOpened => 'Nothing opened yet.';
 }

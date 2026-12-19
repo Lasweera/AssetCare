@@ -22,11 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 class UserController {
     record Profile(UUID id, String email, String displayName, String language,
             String currency, String timeZone, String dateFormat, String units, String theme, boolean largeText,
-            boolean reducedMotion, UUID defaultWorkspaceId, Instant createdAt) {
+            boolean reducedMotion, UUID defaultWorkspaceId, String homeLayout, Instant createdAt) {
         static Profile of(User u) {
             return new Profile(u.getId(), u.getEmail(), u.getDisplayName(), u.getLanguage(),
                     u.getCurrency(), u.getTimeZone(), u.getDateFormat(), u.getUnits(), u.getTheme(),
-                    u.isLargeText(), u.isReducedMotion(), u.getDefaultWorkspaceId(), u.getCreatedAt());
+                    u.isLargeText(), u.isReducedMotion(), u.getDefaultWorkspaceId(),
+                    u.getHomeLayout(), u.getCreatedAt());
         }
     }
 
@@ -40,7 +41,9 @@ class UserController {
             @Pattern(regexp = "SYSTEM|LIGHT|DARK") String theme,
             Boolean largeText,
             Boolean reducedMotion,
-            UUID defaultWorkspaceId) {
+            UUID defaultWorkspaceId,
+            /* Home screen sections in order, hidden ones with a minus: "added,-activity". */
+            @Size(max = 200) @Pattern(regexp = "(-?[a-z]+(,-?[a-z]+)*)?") String homeLayout) {
         ProfileUpdate {
             displayName = displayName == null ? null : displayName.strip();
         }
@@ -72,6 +75,7 @@ class UserController {
         user.updateProfile(body.displayName(), body.language(), body.currency(), body.timeZone());
         user.updateDisplay(body.dateFormat(), body.units(), body.theme(), body.largeText(), body.reducedMotion(),
                 body.defaultWorkspaceId());
+        user.arrangeHome(body.homeLayout());
         return Profile.of(users.saveAndFlush(user));
     }
 }

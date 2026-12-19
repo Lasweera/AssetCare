@@ -12,7 +12,8 @@ integrations (24), and SMS (22.2) are cancelled. Hosting, iOS, Google Play and t
 - [x] Web sidebar: Warranties, Service providers, People and Locations; no business pages in a personal workspace (25.4)
 - [x] Web home: greeting, active warranties, attention required, recent assets and activity, quick actions, ownership
       cost (25.5, 25.6)
-- [ ] Frequently accessed assets and a home screen people can rearrange (25.5, 25.6)
+- [x] Frequently accessed assets and a home screen people can rearrange (25.5, 25.6). The order is kept on the
+  account, so web and phone follow each other; the figures and the add and scan buttons stay at the top.
 - [x] Asset list: image, warranty indicator, sorting, grid view, bulk actions (25.7)
 - [x] Asset header: purchase date, warranty state, location, QR action (25.8)
 - [x] Timeline: filter across all pages, who did it, related documents (12, 25.9)

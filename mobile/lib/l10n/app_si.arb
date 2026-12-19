@@ -199,5 +199,8 @@
   "notHere": "මෙහි නොතිබිය යුතු දෙයක් ඇත",
   "aboutWhat": "පිළිබඳව",
   "subject": "මාතෘකාව",
-  "message": "පණිවිඩය"
+  "message": "පණිවිඩය",
+  "arrangeHome": "මුල් පිටුව සකසන්න",
+  "frequentlyOpened": "නිතර විවෘත කරන",
+  "nothingOpened": "තවම කිසිවක් විවෘත කර නැත."
 }

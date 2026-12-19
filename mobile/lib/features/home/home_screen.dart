@@ -6,9 +6,11 @@ import '../../app_state.dart';
 import '../../core/api.dart';
 import '../assets/asset_list.dart';
 import '../common.dart';
+import '../manage/resource_screen.dart';
+import 'arrange.dart';
 
 /// What the server knows about the current workspace; null when it cannot be reached.
-final homeProvider = FutureProvider.autoDispose<(Map<String, dynamic>, Map<String, dynamic>)?>((ref) async {
+final homeProvider = FutureProvider.autoDispose<(Map<String, dynamic>, Map<String, dynamic>, String?)?>((ref) async {
   final workspace = ref.watch(sessionProvider).value?.current.id;
   if (workspace == null) return null;
   final api = ref.watch(remoteProvider);
@@ -16,6 +18,7 @@ final homeProvider = FutureProvider.autoDispose<(Map<String, dynamic>, Map<Strin
     return (
       await api.json('GET', '/workspaces/$workspace/home') as Map<String, dynamic>,
       await api.json('GET', '/workspaces/$workspace/dashboard') as Map<String, dynamic>,
+      (await api.json('GET', '/users/me') as Map<String, dynamic>)['homeLayout'] as String?,
     );
   } on Offline {
     return null;
@@ -55,6 +58,7 @@ class HomeScreen extends ConsumerWidget {
     final t = context.t;
     final loaded = ref.watch(homeProvider);
     final home = loaded.value?.$1, dashboard = loaded.value?.$2;
+    final layout = loaded.value?.$3;
     final onPhone = ref.watch(assetsProvider).value?.length ?? 0;
 
     final stats = <(String, Object?)>[
@@ -84,6 +88,36 @@ class HomeScreen extends ConsumerWidget {
       for (final item in (home?['transfers'] as List?) ?? const [])
         asset(item, '${t.transferWaiting}: ${item['detail']}', Icons.swap_horiz),
     ];
+
+    final sections = <String, (String, List<Widget>)>{
+      if (home != null) ...{
+        'attention': (t.attention, [
+          heading(t.attention),
+          if (attention.isEmpty) ListTile(title: Text(t.nothingAttention)) else ...attention,
+        ]),
+        'frequent': (t.frequentlyOpened, [
+          heading(t.frequentlyOpened),
+          if ((home['frequent'] as List).isEmpty) ListTile(title: Text(t.nothingOpened)),
+          for (final item in home['frequent'] as List) asset(item, '${item['detail'] ?? ''}'),
+        ]),
+        'activity': (t.recentActivity, [
+          heading(t.recentActivity),
+          for (final item in home['activity'] as List) asset(item, item['summary'] as String),
+        ]),
+        'added': (t.recentlyAdded, [
+          heading(t.recentlyAdded),
+          for (final item in home['added'] as List) asset(item, '${item['detail'] ?? ''}'),
+        ]),
+      },
+    };
+
+    Future<void> arrange(Map<String, String> names) async {
+      final next = await Navigator.of(context).push<String>(
+          MaterialPageRoute(builder: (_) => ArrangeHome(saved: layout, names: names)));
+      if (next == null || !context.mounted) return;
+      await attempt(context, () async => ref.read(remoteProvider).json('PATCH', '/users/me', {'homeLayout': next}));
+      ref.invalidate(homeProvider);
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(t.home), actions: const [
@@ -123,12 +157,15 @@ class HomeScreen extends ConsumerWidget {
           ),
           if (loaded.hasValue && home == null) ListTile(title: Text(t.needsConnection)),
           if (home != null) ...[
-            heading(t.attention),
-            if (attention.isEmpty) ListTile(title: Text(t.nothingAttention)) else ...attention,
-            heading(t.recentActivity),
-            for (final item in home['activity'] as List) asset(item, item['summary'] as String),
-            heading(t.recentlyAdded),
-            for (final item in home['added'] as List) asset(item, '${item['detail'] ?? ''}'),
+            for (final entry in readLayout(layout, sections.keys))
+              if (entry.shown) ...?sections[entry.key]?.$2,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: OutlinedButton.icon(
+                  onPressed: () => arrange({for (final e in sections.entries) e.key: e.value.$1}),
+                  icon: const Icon(Icons.swap_vert),
+                  label: Text(t.arrangeHome)),
+            ),
           ],
         ]),
       ),

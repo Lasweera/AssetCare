@@ -25,6 +25,9 @@ export default function Asset() {
   const [photo, setPhoto] = useState('');
   const a = asset.data;
 
+  // For the home screen's frequently opened list; nothing is lost if it fails.
+  useEffect(() => { api('POST', `${path}/opened`).catch(() => {}); }, [path]);
+
   // Links from the home screen and lists open a particular tab.
   useEffect(() => {
     const wanted = new URLSearchParams(location.search).get('tab');

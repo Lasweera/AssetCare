@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useLoad, Card, Table, Failed, words } from '@/lib/ui';
 import { useWorkspace } from './layout';
+import { Arranged } from './arrange';
 
 const quick = [['Upload document', 'Documents'], ['Record maintenance', 'Maintenance'], ['Report damage', 'Repairs']];
 
@@ -71,39 +72,58 @@ export default function Home() {
           </>
         )}
       </div>
-      <Card title="Attention required">
-        {attention.length === 0
-          ? <p className="empty">{t('Nothing needs your attention.')}</p>
-          : <ul>{attention.map((a, i) => <li key={i}><Link href={a.href}>{a.text}</Link></li>)}</ul>}
-      </Card>
-      <Card title="Maintenance and inspections due">
-        <Table rows={due.data} empty="Nothing due in the next 30 days."
-          columns={[['Task', r => <Link href={`/assets/${r.assetId}?tab=Maintenance`}>{r.title}</Link>], 'nextDueOn', 'due']} />
-      </Card>
-      <Card title="Recent activity">
-        <Table rows={h?.activity} empty="No history yet."
-          columns={[['When', r => words(r.occurredAt)], ['Asset', link], ['What happened', r => r.summary]]} />
-      </Card>
-      <Card title="Recently added">
-        <Table rows={h?.added} empty="No assets yet." columns={[['Asset', link], ['Brand', r => words(r.detail)]]} />
-      </Card>
-      <Card title="Recently updated">
-        <Table rows={h?.updated} empty="Nothing updated yet." columns={[['Asset', link], ['Brand', r => words(r.detail)]]} />
-      </Card>
-      {business && d && (
-        <Card title="Financial overview">
-          <Table rows={d.spend} empty="No repair or maintenance costs recorded." columns={['currency', 'repairs', 'maintenance']} />
-          <Table rows={h?.ownershipCost} empty="No costs recorded." columns={['currency', ['Total ownership cost', r => r.total]]} />
-          <Table rows={d.byLocation} empty="No assets yet." columns={[['Location', r => words(r.name)], 'assets']} />
-          {d.latestAudit && <p>{t('Latest audit')}: <Link href={`/audits/${d.latestAudit.id}`}>{d.latestAudit.name}</Link> ({d.latestAudit.verified}/{d.latestAudit.total})</p>}
-        </Card>
-      )}
-      {(insights.data ?? []).map((i: any) => (
-        <Card key={i.title} title={i.title}>
-          <Table rows={i.assets} empty="Nothing to report." columns={[['Asset', link], 'detail']} />
-          <small>{i.rule}</small>
-        </Card>
-      ))}
+      {me.data && <Arranged saved={me.data.homeLayout} sections={{
+        attention: ['Attention required', (
+          <Card title="Attention required">
+            {attention.length === 0
+              ? <p className="empty">{t('Nothing needs your attention.')}</p>
+              : <ul>{attention.map((a, i) => <li key={i}><Link href={a.href}>{a.text}</Link></li>)}</ul>}
+          </Card>
+        )],
+        frequent: ['Frequently opened', (
+          <Card title="Frequently opened">
+            <Table rows={h?.frequent} empty="Nothing opened yet." columns={[['Asset', link], ['Brand', r => words(r.detail)]]} />
+          </Card>
+        )],
+        due: ['Maintenance and inspections due', (
+          <Card title="Maintenance and inspections due">
+            <Table rows={due.data} empty="Nothing due in the next 30 days."
+              columns={[['Task', r => <Link href={`/assets/${r.assetId}?tab=Maintenance`}>{r.title}</Link>], 'nextDueOn', 'due']} />
+          </Card>
+        )],
+        activity: ['Recent activity', (
+          <Card title="Recent activity">
+            <Table rows={h?.activity} empty="No history yet."
+              columns={[['When', r => words(r.occurredAt)], ['Asset', link], ['What happened', r => r.summary]]} />
+          </Card>
+        )],
+        added: ['Recently added', (
+          <Card title="Recently added">
+            <Table rows={h?.added} empty="No assets yet." columns={[['Asset', link], ['Brand', r => words(r.detail)]]} />
+          </Card>
+        )],
+        updated: ['Recently updated', (
+          <Card title="Recently updated">
+            <Table rows={h?.updated} empty="Nothing updated yet." columns={[['Asset', link], ['Brand', r => words(r.detail)]]} />
+          </Card>
+        )],
+        ...(business && d ? { money: ['Financial overview', (
+            <Card title="Financial overview">
+              <Table rows={d.spend} empty="No repair or maintenance costs recorded." columns={['currency', 'repairs', 'maintenance']} />
+              <Table rows={h?.ownershipCost} empty="No costs recorded." columns={['currency', ['Total ownership cost', r => r.total]]} />
+              <Table rows={d.byLocation} empty="No assets yet." columns={[['Location', r => words(r.name)], 'assets']} />
+              {d.latestAudit && <p>{t('Latest audit')}: <Link href={`/audits/${d.latestAudit.id}`}>{d.latestAudit.name}</Link> ({d.latestAudit.verified}/{d.latestAudit.total})</p>}
+            </Card>
+        )] as [string, React.ReactNode] } : {}),
+        insights: ['Insights', <>
+          {(insights.data ?? []).map((i: any) => (
+            <Card key={i.title} title={i.title}>
+              <Table rows={i.assets} empty="Nothing to report." columns={[['Asset', link], 'detail']} />
+              <small>{i.rule}</small>
+            </Card>
+          ))}
+        </>],
+      }} />}
     </>
   );
 }

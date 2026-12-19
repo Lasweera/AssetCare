@@ -615,4 +615,13 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get message => 'පණිවිඩය';
+
+  @override
+  String get arrangeHome => 'මුල් පිටුව සකසන්න';
+
+  @override
+  String get frequentlyOpened => 'නිතර විවෘත කරන';
+
+  @override
+  String get nothingOpened => 'තවම කිසිවක් විවෘත කර නැත.';
 }

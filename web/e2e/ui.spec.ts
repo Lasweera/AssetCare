@@ -91,3 +91,20 @@ test('help fits a narrow screen', async ({ page }) => {
   await expect(page.getByText('Choose the small size before printing')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('home sections can be reordered and hidden', async ({ page }) => {
+  const sent = await standIn(page, {
+    ...account,
+    '/users/me': { displayName: 'Test', theme: 'SYSTEM', homeLayout: null },
+    '/workspaces/w/home': { activity: [], added: [], updated: [], frequent: [{ assetId: 'a', assetName: 'Drill' }],
+      approvals: [], transfers: [], ownershipCost: [] },
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Frequently opened' })).toBeVisible();
+  await page.getByRole('button', { name: 'Arrange home' }).click();
+  await page.getByRole('button', { name: 'Move up: Frequently opened' }).click();
+  await page.getByRole('checkbox', { name: 'Recent activity' }).uncheck();
+  await expect(page.getByRole('heading', { name: 'Recent activity' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('Frequently opened');
+  await expect.poll(() => sent.at(-1)?.body.homeLayout).toMatch(/^frequent,attention,due,-activity,/);
+});
