@@ -12,6 +12,7 @@ import 'features/more/alerts_screen.dart';
 import 'features/manage/more_screen.dart';
 import 'features/scan/scan_screen.dart';
 import 'l10n/app_localizations.dart';
+import 'theme.dart';
 
 void main() => runApp(const ProviderScope(child: AssetCareApp()));
 
@@ -55,19 +56,6 @@ class AssetCareApp extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final language = ref.watch(languageProvider);
     final display = ref.watch(displayProvider);
-    ThemeData themed(Brightness brightness) {
-      final light = brightness == Brightness.light;
-      return ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-            brightness: brightness,
-            seedColor: const Color(0xFF0F766E),
-            primary: light ? const Color(0xFF13294B) : null,
-            secondary: light ? const Color(0xFF0F766E) : null),
-        scaffoldBackgroundColor: light ? const Color(0xFFF7F7F4) : null,
-        inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-      );
-    }
-
     final mode = switch (display.theme) { 'LIGHT' => ThemeMode.light, 'DARK' => ThemeMode.dark, _ => ThemeMode.system };
     Widget accessible(BuildContext context, Widget? child) {
       final media = MediaQuery.of(context);
@@ -86,8 +74,9 @@ class AssetCareApp extends ConsumerWidget {
     if (session.value == null) {
       return MaterialApp(
         title: 'AssetCare',
-        theme: themed(Brightness.light),
-        darkTheme: themed(Brightness.dark),
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(Brightness.light),
+        darkTheme: appTheme(Brightness.dark),
         themeMode: mode,
         builder: accessible,
         locale: language,
@@ -98,8 +87,9 @@ class AssetCareApp extends ConsumerWidget {
     }
     return MaterialApp.router(
       title: 'AssetCare',
-      theme: themed(Brightness.light),
-      darkTheme: themed(Brightness.dark),
+      debugShowCheckedModeBanner: false,
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
       themeMode: mode,
       builder: accessible,
       locale: language,

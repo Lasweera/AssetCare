@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app_state.dart';
 import '../../core/api.dart';
 import '../assets/asset_list.dart';
+import '../../theme.dart';
 import '../common.dart';
 import '../manage/resource_screen.dart';
 import 'arrange.dart';
@@ -61,11 +62,11 @@ class HomeScreen extends ConsumerWidget {
     final layout = loaded.value?.$3;
     final onPhone = ref.watch(assetsProvider).value?.length ?? 0;
 
-    final stats = <(String, Object?)>[
-      (t.totalAssets, dashboard?['totalAssets'] ?? onPhone),
-      (t.maintenanceDue, dashboard?['upcomingMaintenance']),
-      (t.activeWarranties, home?['activeWarranties']),
-      (t.warrantiesEnding, dashboard?['expiringWarranties']),
+    final stats = <(IconData, String, Object?)>[
+      (Icons.inventory_2_outlined, t.totalAssets, dashboard?['totalAssets'] ?? onPhone),
+      (Icons.build_outlined, t.maintenanceDue, dashboard?['upcomingMaintenance']),
+      (Icons.verified_user_outlined, t.activeWarranties, home?['activeWarranties']),
+      (Icons.warning_amber, t.warrantiesEnding, dashboard?['expiringWarranties']),
     ];
 
     Widget heading(String text) => Padding(
@@ -131,21 +132,26 @@ class HomeScreen extends ConsumerWidget {
         child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
           Padding(
             padding: const EdgeInsets.all(12),
-            child: Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final (label, count) in stats)
-                Card(
-                  child: SizedBox(
-                    width: 150,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${count ?? '–'}', style: Theme.of(context).textTheme.headlineSmall),
-                        Text(label),
-                      ]),
+            // Two across, however wide the phone and however large the text.
+            child: LayoutBuilder(
+              builder: (context, box) => Wrap(spacing: 8, children: [
+                for (final (icon, label, count) in stats)
+                  SizedBox(
+                    width: (box.maxWidth - 8) / 2,
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          IconBadge(icon),
+                          const SizedBox(height: 8),
+                          Text('${count ?? '–'}', style: Theme.of(context).textTheme.headlineSmall),
+                          Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        ]),
+                      ),
                     ),
                   ),
-                ),
-            ]),
+              ]),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -158,7 +164,15 @@ class HomeScreen extends ConsumerWidget {
           if (loaded.hasValue && home == null) ListTile(title: Text(t.needsConnection)),
           if (home != null) ...[
             for (final entry in readLayout(layout, sections.keys))
-              if (entry.shown) ...?sections[entry.key]?.$2,
+              // A section is its heading, then its rows together on a card.
+              if (entry.shown)
+                if (sections[entry.key]?.$2 case [final title, ...final rows]) ...[
+                  title,
+                  Card(
+                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    child: Column(children: ListTile.divideTiles(context: context, tiles: rows).toList()),
+                  ),
+                ],
             Padding(
               padding: const EdgeInsets.all(16),
               child: OutlinedButton.icon(

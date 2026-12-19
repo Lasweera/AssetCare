@@ -1,19 +1,19 @@
 # Design system
 
-The values in use, from `web/app/globals.css` and `mobile/lib/main.dart`. This is the written reference; no Figma file
+The values in use, from `web/app/globals.css` and `mobile/lib/theme.dart`. This is the written reference; no Figma file
 exists.
 
 ## Colour
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| Navy | `#13294b` | headings `#cfe0ff` | Brand, sidebar, headings |
+| Navy | `#13294b` | headings `#dbe8ff` | Brand, sidebar, headings |
 | Teal | `#0f766e` | links `#5fd3c4` | Actions, current page |
-| Background | `#f6f7f9` | `#11161d` | Page |
-| Card | `#ffffff` | `#1a212b` | Surfaces |
-| Text | `#1f2933` | `#e6eaf0` | Body |
-| Muted | `#5f6b7a` | `#a3afbf` | Secondary text |
-| Line | `#d9dee5` | `#343f4e` | Borders |
+| Background | `#f4f6f8` | `#0e131a` | Page |
+| Card | `#ffffff` | `#171e28` | Surfaces |
+| Text | `#1b2432` | `#e6eaf0` | Body |
+| Muted | `#5b6676` | `#9eabbd` | Secondary text |
+| Line | `#e1e6ec` | `#2a3441` | Borders |
 | Red | `#b42318` | `#ff9b90` | Errors, critical |
 | Green | `#146c43` | `#6fd6a0` | Success |
 
@@ -22,12 +22,18 @@ Colour never carries a status alone: the status is also written.
 ## Type
 
 Inter, then the system font, with Noto Sans Sinhala and Noto Sans Tamil as fallbacks. Web base size 15px; headings
-1.5rem and 1.05rem. "Large text" raises sizes by about a quarter on the web and a fifth on the phone, on top of the
+1.65rem and 1.02rem. "Large text" raises sizes by about a quarter on the web and a fifth on the phone, on top of the
 device setting. The phone uses the Material 3 type scale.
 
 ## Shape and space
 
-Cards have a 10px radius and 1rem padding; controls a 6px radius and at least 2.2rem height. Gaps step in .25rem.
+Web cards have a 14px radius and controls an 8px radius and at least 2.45rem height. Phone cards have a 16px radius
+and buttons and fields 12px. Gaps step in .25rem.
+
+## Brand
+
+The mark is the app icon, a shield with a tick. The web shows it in the sidebar and on sign-in, with simple line
+icons drawn in `web/lib/icons.tsx` (no icon package). The phone uses Material icons on a soft teal square.
 
 ## Components
 

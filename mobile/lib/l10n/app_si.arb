@@ -5,7 +5,6 @@
   "password": "මුරපදය",
   "signIn": "පිවිසෙන්න",
   "signOut": "පිටවන්න",
-  "registerHint": "AssetCare වෙබ් අඩවියේ ගිණුමක් සාදා මෙතැනින් පිවිසෙන්න.",
   "required": "අවශ්‍යයි",
   "authenticatorCode": "සත්‍යාපන හෝ ප්‍රතිසාධන කේතය",
   "assets": "වත්කම්",
@@ -202,5 +201,12 @@
   "message": "පණිවිඩය",
   "arrangeHome": "මුල් පිටුව සකසන්න",
   "frequentlyOpened": "නිතර විවෘත කරන",
-  "nothingOpened": "තවම කිසිවක් විවෘත කර නැත."
+  "nothingOpened": "තවම කිසිවක් විවෘත කර නැත.",
+  "createAccount": "ගිණුමක් සාදන්න",
+  "yourName": "ඔබේ නම",
+  "passwordRule": "අවම අක්ෂර 10ක්",
+  "rememberMe": "මාව මතක තබා ගන්න",
+  "invalidEmail": "වලංගු විද්‍යුත් තැපැල් ලිපිනයක් ඇතුළත් කරන්න",
+  "showPassword": "මුරපදය පෙන්වන්න",
+  "hidePassword": "මුරපදය සඟවන්න"
 }

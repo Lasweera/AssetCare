@@ -69,35 +69,62 @@ class Api implements Remote {
   String? _access;
   Future<bool>? _refreshing;
 
-  Future<bool> get hasSession async => await _storage.read(key: 'refresh') != null;
+  /// The token of someone who did not ask to be remembered: kept only while the app runs.
+  String? _unsaved;
+  bool _remember = true;
 
-  Future<void> signIn(String email, String password, [String? code]) async {
+  Future<String?> _token() async => _unsaved ?? await _storage.read(key: 'refresh');
+
+  Future<void> _forget() async {
+    _access = null;
+    _unsaved = null;
+    await _storage.delete(key: 'refresh');
+  }
+
+  Future<bool> get hasSession async => await _token() != null;
+
+  Future<void> signIn(String email, String password, {String? code, bool remember = true}) async {
     final reply =
         await _raw('POST', '/auth/login', jsonEncode({'email': email, 'password': password, 'code': ?code}));
     if (!reply.ok) throw ApiError(reply.status, reply.message);
+    // Drop an earlier person's token before deciding where this one goes.
+    await _forget();
+    _remember = remember;
     await _keep(reply.data);
   }
 
+  /// Returns what to tell the person next. The account works once its email is confirmed.
+  Future<String> register(String name, String email, String password) async {
+    final reply = await _raw(
+        'POST', '/auth/register', jsonEncode({'displayName': name, 'email': email, 'password': password}));
+    if (!reply.ok) throw ApiError(reply.status, reply.message);
+    return '${reply.data['message']}';
+  }
+
   Future<void> signOut() async {
-    final token = await _storage.read(key: 'refresh');
+    final token = await _token();
     try {
       await send('POST', '/auth/logout', body: jsonEncode({'refreshToken': token}));
     } on Offline {
       // The device forgets the session either way.
     }
-    _access = null;
-    await _storage.delete(key: 'refresh');
+    await _forget();
   }
 
   Future<void> _keep(dynamic data) async {
     _access = data['accessToken'] as String;
-    await _storage.write(key: 'refresh', value: data['refreshToken'] as String);
+    final token = data['refreshToken'] as String;
+    if (_remember) {
+      await _storage.write(key: 'refresh', value: token);
+    } else {
+      _unsaved = token;
+    }
   }
 
   /// One refresh at a time: the server rotates the token on every use.
   Future<bool> _refresh() => _refreshing ??= () async {
         try {
-          final token = await _storage.read(key: 'refresh');
+          final token = await _token();
           if (token == null) return false;
           final reply = await _raw('POST', '/auth/refresh', jsonEncode({'refreshToken': token}));
           if (reply.ok) {
@@ -105,7 +132,7 @@ class Api implements Remote {
             return true;
           }
           if (reply.status == 401) {
-            await _storage.delete(key: 'refresh');
+            await _forget();
             onSignedOut?.call();
           }
           return false;

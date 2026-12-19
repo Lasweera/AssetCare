@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app_state.dart';
+import '../../theme.dart';
 import '../common.dart';
+import 'register_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -17,6 +19,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   final _code = TextEditingController();
   bool _needsCode = false;
+  bool _remember = true;
   String? _error;
   bool _busy = false;
 
@@ -36,7 +39,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       final code = _code.text.trim();
-      await ref.read(sessionProvider.notifier).signIn(_email.text, _password.text, code.isEmpty ? null : code);
+      await ref
+          .read(sessionProvider.notifier)
+          .signIn(_email.text, _password.text, code: code.isEmpty ? null : code, remember: _remember);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -65,6 +70,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12,
                     children: [
+                      const BrandMark(),
                       Text('AssetCare', style: Theme.of(context).textTheme.headlineMedium),
                       Text(context.t.tagline),
                       TextFormField(
@@ -86,12 +92,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             autofillHints: const [AutofillHints.oneTimeCode],
                             decoration: InputDecoration(labelText: context.t.authenticatorCode),
                             validator: _required),
+                      CheckboxListTile(
+                          value: _remember,
+                          onChanged: (v) => setState(() => _remember = v!),
+                          title: Text(context.t.rememberMe),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: EdgeInsets.zero),
                       if (_error != null)
                         Semantics(
                             liveRegion: true,
                             child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
                       FilledButton(onPressed: _busy ? null : _signIn, child: Text(context.t.signIn)),
-                      Text(context.t.registerHint, style: Theme.of(context).textTheme.bodySmall),
+                      TextButton(
+                          onPressed: () => Navigator.of(context)
+                              .push(MaterialPageRoute<void>(builder: (_) => const RegisterScreen())),
+                          child: Text(context.t.createAccount)),
                     ],
                   ),
                 ),

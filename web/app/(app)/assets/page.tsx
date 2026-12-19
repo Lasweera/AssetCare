@@ -87,7 +87,8 @@ export default function Assets() {
           <button key={f.id} className="plain" onClick={() => { setQuery(f.query); setPage(0); }}>{f.name}</button>
         ))}
       </div>
-      <Card title="Search and filter">
+      <details className="card filters" open={query ? true : undefined}>
+        <summary>{t("Search and filter")}</summary>
         <Form key={query} submit="Apply" fields={[
           { name: 'q', label: 'Name, serial, brand, model, code', value: current.get('q') },
           { name: 'categoryId', label: 'Category', type: 'select', value: current.get('categoryId'), options: (categories.data ?? []).map((c: any) => [c.id, categoryName(categories.data, c.id)]) },
@@ -112,7 +113,7 @@ export default function Assets() {
         }}>
           {query && <button type="button" className="plain" onClick={() => setQuery('')}>{t("Clear")}</button>}
         </Form>
-      </Card>
+      </details>
       <Failed error={list.error} />
       {grid && items?.length ? (
         <div className="grid">

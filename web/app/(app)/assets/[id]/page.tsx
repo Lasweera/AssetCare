@@ -43,21 +43,25 @@ export default function Asset() {
   const props = { path, asset: a, changed: asset.reload };
   return (
     <>
-      <h1>{a.name}</h1>
-      <p className="muted">
-        {[a.brand, a.model].filter(Boolean).join(' ')} · {a.publicCode} · {a.statusLabel ?? words(a.status)}
-        {a.condition && ` · Condition: ${a.conditionLabel ?? words(a.condition)}`}
-        {a.archivedAt && ' · Archived'}
-      </p>
-      {photo && <img className="thumb" src={photo} alt={`Photo of ${a.name}`} />}
-      <dl className="summary">
-        <div><dt>{t('Purchase date')}</dt><dd>{words(purchases.data?.map(p => p.purchasedOn).filter(Boolean).sort()[0])}</dd></div>
-        <div><dt>{t('Owner')}</dt><dd>{ws.name}</dd></div>
-        <div><dt>{t('Location')}</dt><dd>{words(locations.data?.find(l => l.id === a.locationId)?.name)}</dd></div>
-        <div><dt>{t('Condition')}</dt><dd>{words(a.conditionLabel ?? a.condition)}</dd></div>
-        <div><dt>{t('Warranty')}</dt><dd><Badge state={warrantyState(warranties.data?.map(w => ({ ...w, assetId: a.id })), a.id)} /></dd></div>
-        <div><dt>{t('QR code')}</dt><dd><button className="plain" onClick={() => setTab('Sharing')}>{t('Show or print')}</button></dd></div>
-      </dl>
+      <section className="card hero">
+        {photo && <img className="thumb" src={photo} alt={`Photo of ${a.name}`} />}
+        <div>
+          <h1>{a.name}</h1>
+          <p className="muted">
+            {[[a.brand, a.model].filter(Boolean).join(' '), a.publicCode, a.statusLabel ?? words(a.status)].filter(Boolean).join(' · ')}
+            {a.condition && ` · Condition: ${a.conditionLabel ?? words(a.condition)}`}
+            {a.archivedAt && ' · Archived'}
+          </p>
+          <dl className="summary">
+            <div><dt>{t('Purchase date')}</dt><dd>{words(purchases.data?.map(p => p.purchasedOn).filter(Boolean).sort()[0])}</dd></div>
+            <div><dt>{t('Owner')}</dt><dd>{ws.name}</dd></div>
+            <div><dt>{t('Location')}</dt><dd>{words(locations.data?.find(l => l.id === a.locationId)?.name)}</dd></div>
+            <div><dt>{t('Condition')}</dt><dd>{words(a.conditionLabel ?? a.condition)}</dd></div>
+            <div><dt>{t('Warranty')}</dt><dd><Badge state={warrantyState(warranties.data?.map(w => ({ ...w, assetId: a.id })), a.id)} /></dd></div>
+            <div><dt>{t('QR code')}</dt><dd><button className="plain" onClick={() => setTab('Sharing')}>{t('Show or print')}</button></dd></div>
+          </dl>
+        </div>
+      </section>
       <div className="tabs" role="tablist">
         {tabs.map(name => <button key={name} role="tab" aria-selected={name === tab} onClick={() => setTab(name)}>{t(name)}</button>)}
       </div>

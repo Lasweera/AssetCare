@@ -5,15 +5,26 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api, signIn } from '@/lib/api';
 import { Form } from '@/lib/ui';
+import { Icon, Logo } from '@/lib/icons';
 
 export default function Login() {
   const router = useRouter();
   const [mode, setMode] = useState<'in' | 'register' | 'forgot'>('in');
   const [needsCode, setNeedsCode] = useState(false);
   return (
-    <main className="narrow">
+    <div className="auth">
+    <aside>
+      <Logo />
+      <p>{t("Your assets. Their complete history.")}</p>
+      <ul>
+        <li><Icon name="shield" />{t("Warranties")}</li>
+        <li><Icon name="wrench" />{t("Maintenance")}</li>
+        <li><Icon name="file" />{t("Documents")}</li>
+        <li><Icon name="scan" />{t("Scan a label")}</li>
+      </ul>
+    </aside>
+    <main>
       <h1>AssetCare</h1>
-      <p className="muted">{t("Your assets. Their complete history.")}</p>
       <section className="card">
         {mode === 'in' && (
           <Form key="in" submit="Sign in" fields={[
@@ -49,7 +60,8 @@ export default function Login() {
           {mode !== 'forgot' && <button className="plain" onClick={() => setMode('forgot')}>{t("Forgot password")}</button>}
         </div>
       </section>
-      <LanguagePicker />
+      <div><LanguagePicker /></div>
     </main>
+    </div>
   );
 }

@@ -167,7 +167,7 @@ export function Table({ rows, columns, empty, actions }: {
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={row.id ?? row.assetId ?? i}>
+            <tr key={row.id ?? `${row.assetId}-${i}`}>
               {cols.map(([title, render]) => <td key={title}>{render(row)}</td>)}
               {actions && <td className="row-actions">{actions(row)}</td>}
             </tr>

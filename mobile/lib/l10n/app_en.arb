@@ -5,7 +5,6 @@
   "password": "Password",
   "signIn": "Sign in",
   "signOut": "Sign out",
-  "registerHint": "Create your account on the AssetCare website, then sign in here.",
   "required": "Required",
   "authenticatorCode": "Authenticator or recovery code",
   "assets": "Assets",
@@ -202,5 +201,12 @@
   "message": "Message",
   "arrangeHome": "Arrange home",
   "frequentlyOpened": "Frequently opened",
-  "nothingOpened": "Nothing opened yet."
+  "nothingOpened": "Nothing opened yet.",
+  "createAccount": "Create account",
+  "yourName": "Your name",
+  "passwordRule": "At least 10 characters",
+  "rememberMe": "Remember me",
+  "invalidEmail": "Enter a valid email address",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password"
 }

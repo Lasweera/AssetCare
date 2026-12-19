@@ -24,10 +24,6 @@ class AppLocalizationsSi extends AppLocalizations {
   String get signOut => 'පිටවන්න';
 
   @override
-  String get registerHint =>
-      'AssetCare වෙබ් අඩවියේ ගිණුමක් සාදා මෙතැනින් පිවිසෙන්න.';
-
-  @override
   String get required => 'අවශ්‍යයි';
 
   @override
@@ -624,4 +620,25 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get nothingOpened => 'තවම කිසිවක් විවෘත කර නැත.';
+
+  @override
+  String get createAccount => 'ගිණුමක් සාදන්න';
+
+  @override
+  String get yourName => 'ඔබේ නම';
+
+  @override
+  String get passwordRule => 'අවම අක්ෂර 10ක්';
+
+  @override
+  String get rememberMe => 'මාව මතක තබා ගන්න';
+
+  @override
+  String get invalidEmail => 'වලංගු විද්‍යුත් තැපැල් ලිපිනයක් ඇතුළත් කරන්න';
+
+  @override
+  String get showPassword => 'මුරපදය පෙන්වන්න';
+
+  @override
+  String get hidePassword => 'මුරපදය සඟවන්න';
 }

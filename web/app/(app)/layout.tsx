@@ -6,11 +6,19 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { api, refresh, signOut } from '@/lib/api';
 import { LanguagePicker, t } from '@/lib/i18n';
 import { applyPrefs } from '@/lib/prefs';
+import { Icon, IconName, Logo } from '@/lib/icons';
 
 export type Workspace = { id: string; name: string; type: string; role: string };
 
 const Context = createContext<{ ws: Workspace; base: string; all: Workspace[]; reload: () => Promise<void> }>(null!);
 export const useWorkspace = () => useContext(Context);
+
+const icons: Record<string, IconName> = {
+  '/': 'home', '/assets': 'box', '/maintenance': 'wrench', '/repairs': 'tool', '/warranties': 'shield',
+  '/documents': 'file', '/providers': 'store', '/people': 'people', '/locations': 'pin', '/reports': 'chart',
+  '/notifications': 'bell', '/settings': 'settings', '/business': 'briefcase', '/recalls': 'alert',
+  '/transfers': 'inbox', '/service-jobs': 'layers', '/scan': 'scan', '/admin': 'settings',
+};
 
 // The third entry says in which kinds of workspace a page belongs; without it, in all of them.
 const shared = ['HOUSEHOLD', 'BUSINESS', 'SERVICE_PROVIDER'];
@@ -63,7 +71,7 @@ export default function App({ children }: { children: React.ReactNode }) {
     <Context.Provider value={{ ws, base: `/workspaces/${ws.id}`, all, reload: load }}>
       <div className="shell">
         <div className="side">
-          <div className="brand">AssetCare</div>
+          <div className="brand"><Logo />AssetCare</div>
           <label>
             <span className="hidden">{t("Workspace")}</span>
             <select value={ws.id} onChange={e => {
@@ -77,12 +85,16 @@ export default function App({ children }: { children: React.ReactNode }) {
           <nav aria-label="Main">
             {[...links.filter(([, , only]) => !only || only.includes(ws.type)), ...(admin ? [['/admin', 'Administration']] : [])].map(([href, text]) => (
               <Link key={href as string} href={href as string} aria-current={(href === '/' ? path === '/' : path.startsWith(href as string)) ? 'page' : undefined}>
-                {t(text as string)}{href === '/notifications' && unread > 0 ? ` (${unread})` : ''}
+                <Icon name={icons[href as string]} />
+                {t(text as string)}
+                {href === '/notifications' && unread > 0 && <span className="badge">{unread}</span>}
               </Link>
             ))}
           </nav>
-          <LanguagePicker />
-          <button className="plain" onClick={async () => { await signOut(); router.replace('/login'); }}>{t("Sign out")}</button>
+          <div className="foot">
+            <LanguagePicker />
+            <button className="plain" onClick={async () => { await signOut(); router.replace('/login'); }}>{t("Sign out")}</button>
+          </div>
         </div>
         {/* Remounted per workspace, so nothing from another one stays on screen. */}
         <main key={ws.id}>{children}</main>

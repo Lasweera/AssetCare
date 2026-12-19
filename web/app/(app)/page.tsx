@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useLoad, Card, Table, Failed, words } from '@/lib/ui';
 import { useWorkspace } from './layout';
 import { Arranged } from './arrange';
+import { Icon, IconName } from '@/lib/icons';
 
 const quick = [['Upload document', 'Documents'], ['Record maintenance', 'Maintenance'], ['Report damage', 'Repairs']];
 
@@ -37,6 +38,10 @@ export default function Home() {
     ['Maintenance due', d?.upcomingMaintenance], ['Active warranties', h?.activeWarranties],
     ['Warranties ending', d?.expiringWarranties],
   ];
+  const statIcons: Record<string, IconName> = {
+    'Total assets': 'box', 'Active': 'shield', 'Under repair': 'tool', 'Unassigned': 'people',
+    'Maintenance due': 'wrench', 'Active warranties': 'shield', 'Warranties ending': 'alert',
+  };
   const attention: { href: string; text: string }[] = [
     ...(h?.overdueMaintenance ? [{ href: '/maintenance', text: `${h.overdueMaintenance} ${t('overdue maintenance')}` }] : []),
     ...(expiring.data ?? []).slice(0, 5).map(w => ({ href: `/assets/${w.assetId}?tab=Warranty`, text: `${t('Warranty ending soon')}: ${w.name}` })),
@@ -53,12 +58,12 @@ export default function Home() {
       <p className="muted">{ws.name}</p>
       <Failed error={home.error || dashboard.error} />
       <div className="stats">
-        {stats.map(([name, n]) => <div className="stat" key={name}><b>{n ?? '–'}</b>{t(name)}</div>)}
+        {stats.map(([name, n]) => <div className="stat" key={name}><Icon name={statIcons[name]} /><b>{n ?? '–'}</b>{t(name)}</div>)}
       </div>
       <div className="bar">
-        <Link className="button" href="/assets/new">{t('Add asset')}</Link>
-        <Link className="button" href="/scan">{t('Scan a label')}</Link>
-        {business && <Link className="button" href="/business">{t('Start audit')}</Link>}
+        <Link className="button" href="/assets/new"><Icon name="plus" />{t('Add asset')}</Link>
+        <Link className="button plain" href="/scan"><Icon name="scan" />{t('Scan a label')}</Link>
+        {business && <Link className="button plain" href="/business">{t('Start audit')}</Link>}
         {assets.data?.items.length > 0 && (
           <>
             <label>{t('For')}{' '}
@@ -74,11 +79,12 @@ export default function Home() {
       </div>
       {me.data && <Arranged saved={me.data.homeLayout} sections={{
         attention: ['Attention required', (
-          <Card title="Attention required">
+          <section className="card attention">
+              <h2>{t('Attention required')}</h2>
             {attention.length === 0
               ? <p className="empty">{t('Nothing needs your attention.')}</p>
-              : <ul>{attention.map((a, i) => <li key={i}><Link href={a.href}>{a.text}</Link></li>)}</ul>}
-          </Card>
+              : <ul>{attention.map((a, i) => <li key={i}><Icon name="alert" /><Link href={a.href}>{a.text}</Link></li>)}</ul>}
+          </section>
         )],
         frequent: ['Frequently opened', (
           <Card title="Frequently opened">

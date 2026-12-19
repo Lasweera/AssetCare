@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app_state.dart';
 import '../../core/api.dart';
+import '../../theme.dart';
 import '../common.dart';
 import '../more/sync_screen.dart';
 import 'asset_records.dart';
@@ -154,9 +155,19 @@ class MoreScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(t.profile), bottom: PreferredSize(preferredSize: const Size.fromHeight(20), child: Text(workspace.name))),
-      body: ListView(children: [
-        for (final (icon, label, run) in entries)
-          ListTile(leading: Icon(icon), title: Text(label), trailing: const Icon(Icons.chevron_right), onTap: run),
+      body: ListView(padding: const EdgeInsets.all(12), children: [
+        // The workspace's records, then the person's own settings.
+        for (final group in [
+          entries.takeWhile((e) => e.$1 != Icons.person),
+          entries.skipWhile((e) => e.$1 != Icons.person),
+        ])
+          Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            child: Column(children: [
+              for (final (icon, label, run) in group)
+                ListTile(leading: IconBadge(icon), title: Text(label), trailing: const Icon(Icons.chevron_right), onTap: run),
+            ]),
+          ),
       ]),
     );
   }

@@ -24,10 +24,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
-  String get registerHint =>
-      'Create your account on the AssetCare website, then sign in here.';
-
-  @override
   String get required => 'Required';
 
   @override
@@ -623,4 +619,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nothingOpened => 'Nothing opened yet.';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get passwordRule => 'At least 10 characters';
+
+  @override
+  String get rememberMe => 'Remember me';
+
+  @override
+  String get invalidEmail => 'Enter a valid email address';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
 }

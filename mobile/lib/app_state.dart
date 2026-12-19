@@ -70,8 +70,8 @@ class SessionNotifier extends AsyncNotifier<Session?> {
     return Session(workspaces, workspaces.firstWhere((w) => w.id == chosen, orElse: () => workspaces.first));
   }
 
-  Future<void> signIn(String email, String password, [String? code]) async {
-    await _api.signIn(email.trim(), password, code);
+  Future<void> signIn(String email, String password, {String? code, bool remember = true}) async {
+    await _api.signIn(email.trim(), password, code: code, remember: remember);
     // Never show one person's copies to another.
     final user = email.trim().toLowerCase();
     if (await _db.meta('user') != user) {
