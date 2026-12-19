@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
 /// The web's colours and shapes, so the two look like one product.
-const navy = Color(0xFF13294B), teal = Color(0xFF0F766E), amber = Color(0xFFB45309);
+const navy = Color(0xFF13294B), blue = Color(0xFF2557D6), amber = Color(0xFFB45309);
 
 ThemeData appTheme(Brightness brightness) {
   final light = brightness == Brightness.light;
-  final scheme = ColorScheme.fromSeed(brightness: brightness, seedColor: teal).copyWith(
-    primary: light ? teal : const Color(0xFF5FD3C4),
-    onPrimary: light ? Colors.white : const Color(0xFF00201C),
-    secondaryContainer: light ? const Color(0xFFD7EFEB) : const Color(0xFF17453F),
-    onSecondaryContainer: light ? navy : const Color(0xFFDBF5F0),
+  final scheme = ColorScheme.fromSeed(brightness: brightness, seedColor: blue).copyWith(
+    primary: light ? blue : const Color(0xFF8FB4FF),
+    onPrimary: light ? Colors.white : const Color(0xFF06214F),
+    secondaryContainer: light ? const Color(0xFFDEE7FC) : const Color(0xFF223A6B),
+    onSecondaryContainer: light ? navy : const Color(0xFFDCE6FF),
     surface: light ? const Color(0xFFF4F6F8) : const Color(0xFF0E131A),
     onSurface: light ? const Color(0xFF1B2432) : const Color(0xFFE6EAF0),
     onSurfaceVariant: light ? const Color(0xFF5B6676) : const Color(0xFF9EABBD),

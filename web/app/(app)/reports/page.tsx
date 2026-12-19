@@ -30,7 +30,7 @@ export default function Reports() {
         </label>
         <Table rows={costs.data} empty="No costs recorded." columns={[
           'label', 'currency', 'purchase', 'maintenance', 'repair', 'other', 'recoveries', 'total',
-          ['Share', r => <div aria-hidden style={{ background: 'var(--teal)', height: 10, width: `${Math.max(2, (Number(r.total) / most) * 160)}px` }} />],
+          ['Share', r => <div aria-hidden style={{ background: 'var(--accent)', height: 10, width: `${Math.max(2, (Number(r.total) / most) * 160)}px` }} />],
         ]} />
         <small>{t("Recorded actual amounts. Unfinished repairs are estimates and are not included in totals.")}</small>
       </Card>

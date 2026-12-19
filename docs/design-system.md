@@ -8,14 +8,14 @@ exists.
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | Navy | `#13294b` | headings `#dbe8ff` | Brand, sidebar, headings |
-| Teal | `#0f766e` | links `#5fd3c4` | Actions, current page |
+| Blue | `#2557d6` | links `#8fb4ff` | Actions, current page |
 | Background | `#f4f6f8` | `#0e131a` | Page |
 | Card | `#ffffff` | `#171e28` | Surfaces |
 | Text | `#1b2432` | `#e6eaf0` | Body |
 | Muted | `#5b6676` | `#9eabbd` | Secondary text |
 | Line | `#e1e6ec` | `#2a3441` | Borders |
 | Red | `#b42318` | `#ff9b90` | Errors, critical |
-| Green | `#146c43` | `#6fd6a0` | Success |
+| Green | `#146c43` | `#6fd6a0` | Success only |
 
 Colour never carries a status alone: the status is also written.
 
@@ -33,7 +33,7 @@ and buttons and fields 12px. Gaps step in .25rem.
 ## Brand
 
 The mark is the app icon, a shield with a tick. The web shows it in the sidebar and on sign-in, with simple line
-icons drawn in `web/lib/icons.tsx` (no icon package). The phone uses Material icons on a soft teal square.
+icons drawn in `web/lib/icons.tsx` (no icon package). The phone uses Material icons on a soft blue square.
 
 ## Components
 

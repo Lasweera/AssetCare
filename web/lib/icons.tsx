@@ -35,7 +35,7 @@ export function Logo() {
   return (
     <svg className="logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <rect width="48" height="48" rx="11" fill="#13294b" />
-      <path d="M11 11h26v13c0 9-6 14-13 14s-13-5-13-14V11z" fill="#0f766e" />
+      <path d="M11 11h26v13c0 9-6 14-13 14s-13-5-13-14V11z" fill="#2557d6" />
       <path d="M17 24l5 5 9-10" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
