@@ -68,6 +68,8 @@ main { padding: 2rem clamp(1rem, 3vw, 2.5rem) 3rem; min-width: 0; max-width: 124
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .85rem; margin-bottom: 1.1rem; }
 .stat { display: grid; grid-template-columns: auto 1fr; column-gap: .85rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .95rem 1.05rem; box-shadow: var(--shadow); color: var(--muted); font-size: .9rem; }
 .stat > .icon { grid-row: span 2; width: 2.6rem; height: 2.6rem; padding: .6rem; border-radius: 10px; background: var(--teal-soft); color: var(--link); }
+a.stat { text-decoration: none; transition: border-color .15s; }
+a.stat:hover { border-color: var(--teal); }
 .stat b { display: block; font-size: 1.75rem; line-height: 1.15; color: var(--heading); font-variant-numeric: tabular-nums; }
 
 /* Forms and controls */

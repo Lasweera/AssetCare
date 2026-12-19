@@ -41,9 +41,12 @@ Widget warrantiesScreen(BuildContext context, String asset) {
   );
 }
 
-Widget allWarrantiesScreen(BuildContext context, String workspace) => ResourceScreen(
-      title: context.t.warranties,
+Widget allWarrantiesScreen(BuildContext context, String workspace,
+        {String? title, bool Function(Map<String, dynamic> warranty)? where}) =>
+    ResourceScreen(
+      title: title ?? context.t.warranties,
       path: '$workspace/warranties',
+      rows: where == null ? null : (data) => (data as List).where((w) => where(w as Map<String, dynamic>)).toList(),
       heading: (c, r) => r['name'] as String,
       detail: (c, r) => line([r['assetName'], c.value(r['type']), r['endsOn'], c.value(r['state'])]),
     );

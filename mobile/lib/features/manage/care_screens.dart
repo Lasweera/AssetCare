@@ -95,9 +95,9 @@ Widget sharedScreen(BuildContext context, String workspace) => ResourceScreen(
       onTap: (context, row) => open(context, plansScreen(context, '$workspace/assets/${row['assetId']}')),
     );
 
-Widget dueScreen(BuildContext context, String workspace) => ResourceScreen(
+Widget dueScreen(BuildContext context, String workspace, {int days = 365}) => ResourceScreen(
       title: context.t.maintenanceDue,
-      path: '$workspace/maintenance?days=365',
+      path: '$workspace/maintenance?days=$days',
       heading: (c, r) => r['title'] as String,
       detail: (c, r) => line([r['nextDueOn'], c.value(r['due'])]),
       onTap: (c, r) => c.push('/assets/${r['assetId']}'),

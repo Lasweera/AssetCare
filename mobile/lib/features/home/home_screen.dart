@@ -7,6 +7,8 @@ import '../../core/api.dart';
 import '../assets/asset_list.dart';
 import '../../theme.dart';
 import '../common.dart';
+import '../manage/asset_records.dart';
+import '../manage/care_screens.dart';
 import '../manage/resource_screen.dart';
 import 'arrange.dart';
 
@@ -62,11 +64,22 @@ class HomeScreen extends ConsumerWidget {
     final layout = loaded.value?.$3;
     final onPhone = ref.watch(assetsProvider).value?.length ?? 0;
 
-    final stats = <(IconData, String, Object?)>[
-      (Icons.inventory_2_outlined, t.totalAssets, dashboard?['totalAssets'] ?? onPhone),
-      (Icons.build_outlined, t.maintenanceDue, dashboard?['upcomingMaintenance']),
-      (Icons.verified_user_outlined, t.activeWarranties, home?['activeWarranties']),
-      (Icons.warning_amber, t.warrantiesEnding, dashboard?['expiringWarranties']),
+    // Each figure opens the list it counts.
+    final base = '/workspaces/${ref.watch(sessionProvider).value?.current.id}';
+    String day(int ahead) => DateTime.now().toUtc().add(Duration(days: ahead)).toIso8601String().substring(0, 10);
+    bool ending(Map<String, dynamic> w) {
+      final ends = w['endsOn'] as String?;
+      return ends != null && ends.compareTo(day(0)) >= 0 && ends.compareTo(day(30)) <= 0;
+    }
+
+    final stats = <(IconData, String, Object?, VoidCallback)>[
+      (Icons.inventory_2_outlined, t.totalAssets, dashboard?['totalAssets'] ?? onPhone, () => context.go('/assets')),
+      (Icons.build_outlined, t.maintenanceDue, dashboard?['upcomingMaintenance'], () => open(context, dueScreen(context, base, days: 30))),
+      (Icons.verified_user_outlined, t.activeWarranties, home?['activeWarranties'],
+          () => open(context,
+              allWarrantiesScreen(context, base, title: t.activeWarranties, where: (w) => w['state'] == 'ACTIVE'))),
+      (Icons.warning_amber, t.warrantiesEnding, dashboard?['expiringWarranties'],
+          () => open(context, allWarrantiesScreen(context, base, title: t.warrantiesEnding, where: ending))),
     ];
 
     Widget heading(String text) => Padding(
@@ -135,18 +148,21 @@ class HomeScreen extends ConsumerWidget {
             // Two across, however wide the phone and however large the text.
             child: LayoutBuilder(
               builder: (context, box) => Wrap(spacing: 8, children: [
-                for (final (icon, label, count) in stats)
+                for (final (icon, label, count, tap) in stats)
                   SizedBox(
                     width: (box.maxWidth - 8) / 2,
                     child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          IconBadge(icon),
-                          const SizedBox(height: 8),
-                          Text('${count ?? '–'}', style: Theme.of(context).textTheme.headlineSmall),
-                          Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
-                        ]),
+                      child: InkWell(
+                        onTap: tap,
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            IconBadge(icon),
+                            const SizedBox(height: 8),
+                            Text('${count ?? '–'}', style: Theme.of(context).textTheme.headlineSmall),
+                            Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
+                          ]),
+                        ),
                       ),
                     ),
                   ),

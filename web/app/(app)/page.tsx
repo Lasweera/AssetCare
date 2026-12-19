@@ -42,6 +42,12 @@ export default function Home() {
     'Total assets': 'box', 'Active': 'shield', 'Under repair': 'tool', 'Unassigned': 'people',
     'Maintenance due': 'wrench', 'Active warranties': 'shield', 'Warranties ending': 'alert',
   };
+  // Each figure opens the list it counts.
+  const statLinks: Record<string, string> = {
+    'Total assets': '/assets', 'Active': '/assets', 'Under repair': '/repairs', 'Unassigned': '/assets',
+    'Maintenance due': '/maintenance?show=due', 'Active warranties': '/warranties?show=active',
+    'Warranties ending': '/warranties?show=ending',
+  };
   const attention: { href: string; text: string }[] = [
     ...(h?.overdueMaintenance ? [{ href: '/maintenance', text: `${h.overdueMaintenance} ${t('overdue maintenance')}` }] : []),
     ...(expiring.data ?? []).slice(0, 5).map(w => ({ href: `/assets/${w.assetId}?tab=Warranty`, text: `${t('Warranty ending soon')}: ${w.name}` })),
@@ -58,7 +64,7 @@ export default function Home() {
       <p className="muted">{ws.name}</p>
       <Failed error={home.error || dashboard.error} />
       <div className="stats">
-        {stats.map(([name, n]) => <div className="stat" key={name}><Icon name={statIcons[name]} /><b>{n ?? '–'}</b>{t(name)}</div>)}
+        {stats.map(([name, n]) => <Link className="stat" key={name} href={statLinks[name]}><Icon name={statIcons[name]} /><b>{n ?? '–'}</b>{t(name)}</Link>)}
       </div>
       <div className="bar">
         <Link className="button" href="/assets/new"><Icon name="plus" />{t('Add asset')}</Link>
